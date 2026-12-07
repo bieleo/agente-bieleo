@@ -1,0 +1,10 @@
+name: bieleo-buscador-local
+services:
+  buscador:
+    image: docker.io/searxng/searxng:latest
+    ports:
+      - "127.0.0.1:8878:8080"
+    volumes:
+      - ./config:/etc/searxng
+    environment:
+      SEARXNG_BASE_URL: http://127.0.0.1:8878/
