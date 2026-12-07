@@ -71,3 +71,9 @@ El Radar clasifica cada ficha usando lo que ya se comprobó. Verde = varias nece
 - **Negocios → abre la ficha → Preparar demo → Vista privada**: portada con diseño del sector, servicios y contacto. Sin servicios verificados, muestra ideas marcadas para revisión. Si ya hay una foto autorizada subida para ese negocio, se incluye también al descargar la demo.
 - **Web con reservas → vista previa** aplica el diseño nuevo a las webs ya guardadas sin modificar su contenido. Las fotos y la galería se muestran cuando existen. Sin imágenes, la portada usa un diseño gráfico y no simula fotos del local. Para descargas antiguas, exporta de nuevo.
 - Siguen siendo páginas locales hasta que decidas publicarlas. La descarga final no incluye servicios de ejemplo ni la agenda de prueba.
+
+## Presentación con imágenes desde el principio
+
+- En **Negocios → Demo privada de Webs → Vista privada** se muestran una portada y tres imágenes de galería. Puedes añadir fotos autorizadas desde la propia ficha y descargar el HTML con las imágenes dentro. La demo prioriza esas fotos y no consulta ningún servicio externo.
+- Peluquerías y barberías: la app incluye cuatro imágenes fotográficas de inspiración generadas por IA. Se marcan como ilustrativas y **no** representan el local ni trabajos reales. Los demás sectores usan fotos autorizadas si se suben e ilustraciones del sector cuando faltan. Para propuestas de venta, revisa y sustituye los recursos ilustrativos según el caso.
+- Los nuevos encargos de Webs también reciben ese material. Las webs editadas anteriormente no se sobrescriben.

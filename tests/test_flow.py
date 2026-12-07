@@ -134,7 +134,8 @@ class T(unittest.TestCase):
         g = lambda p: urllib.request.urlopen("http://127.0.0.1:%d%s" % (port, p))
         self.assertIn(b"Agente Bieleo", g("/").read())
         self.assertIn(b'id="reservar"', g("/site/%d" % bid).read())
-        self.assertEqual(g("/media/%d/portada.svg" % bid).status, 200)
+        portada = sitebuilder.get_site(bid)["content"]["hero"]["image"]
+        self.assertEqual(g("/media/%d/%s" % (bid, portada)).status, 200)
         with self.assertRaises(urllib.error.HTTPError) as e:
             g("/media/%d/..%%2f..%%2fbieleo.db" % bid)
         self.assertEqual(e.exception.code, 404)

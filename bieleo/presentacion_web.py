@@ -16,13 +16,21 @@ def portada(figure, prefix, sector_label):
         return ('<div class="visual visual--abstract" aria-hidden="true">'
                 '<div class="arch a1"></div><div class="arch a2"></div><div class="arch a3"></div>'
                 '<span>%s</span></div>') % html.escape(sector_label)
-    src = html.escape(prefix + quote(figure["image"], safe="/"))
-    label = html.escape(figure.get("caption") or sector_label)
+    caption = html.escape(figure.get("caption") or sector_label)
     credit = html.escape(figure.get("credit") or "")
     aviso = 'Imagen ilustrativa' if figure.get("illustrative") else ''
-    caption = ' · '.join(x for x in (aviso, credit) if x)
-    return ('<figure class="visual visual--photo"><img src="%s" alt="%s" fetchpriority="high">%s</figure>'
-            % (src, label, '<figcaption>%s</figcaption>' % caption if caption else ''))
+    pie = ' · '.join(x for x in (aviso, credit) if x)
+    return ('<figure class="visual visual--photo">%s%s</figure>'
+            % (imagen(figure, prefix, sector_label, eager=True), '<figcaption>%s</figcaption>' % pie if pie else ''))
+
+
+def imagen(figure, prefix, fallback, *, eager=False):
+    src = html.escape(figure.get("embedded") or (prefix + quote(figure["image"], safe="/")))
+    label = html.escape(figure.get("caption") or fallback)
+    img = '<img src="%s" alt="%s" %s>' % (src, label, 'fetchpriority="high"' if eager else 'loading="lazy"')
+    pos = figure.get("tile")
+    return ('<div class="photo-tile tile-%d">%s</div>' % (pos, img)
+            if type(pos) is int and 0 <= pos <= 3 else img)
 
 
 def perfil(sector):
@@ -49,7 +57,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .brand{border-inline-start:4px solid var(--p);padding-inline-start:.6rem;font-weight:780;overflow-wrap:anywhere;letter-spacing:-.02em}
 .top nav{display:flex;gap:.45rem 1.15rem;flex-wrap:wrap;font-size:.93rem}
 .top nav a{text-decoration:none}.top nav a:hover{text-decoration:underline}
-.export-draft{padding:.5rem 1rem;background:#fff0cd;color:#3f2a13;text-align:center;font-size:.85rem;font-weight:650}
+.editorial-note{font-size:.875rem;color:#554b45}.export-draft{padding:.5rem 1rem;background:#fff0cd;color:#3f2a13;text-align:center;font-size:.85rem;font-weight:650}
 .hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:clamp(1.5rem,5vw,4.75rem);padding-block:clamp(2rem,7vw,5.25rem)}
 .hero .copy{min-width:0}
 .kicker,.num{display:block;font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:#50453e}
@@ -62,6 +70,10 @@ p{overflow-wrap:anywhere}.lede{font-size:clamp(1rem,2vw,1.22rem);max-width:44ch;
 .btn.alt{background:transparent;color:#24201e}
 figure{margin:0}.visual{border-radius:1rem;overflow:hidden;position:relative;min-width:0}
 .visual--photo img{width:100%;aspect-ratio:5/4;object-fit:cover;display:block}
+.photo-tile{aspect-ratio:3/2;position:relative;overflow:hidden;border-radius:.75rem}
+.visual--photo .photo-tile{border-radius:0}
+.visual--photo .photo-tile img,.gal .photo-tile img{width:200%;height:200%;position:absolute;max-width:none;object-fit:fill;border-radius:0}
+.tile-0 img,.tile-2 img{left:0}.tile-1 img,.tile-3 img{left:-100%}.tile-0 img,.tile-1 img{top:0}.tile-2 img,.tile-3 img{top:-100%}
 .visual--photo figcaption{padding:.4rem .8rem;background:#25201f;color:#fff;font-size:.8rem}
 .visual--abstract{isolation:isolate;aspect-ratio:5/4;background:var(--p);color:#fff}
 .visual--abstract .arch{border-radius:50% 50% 4% 4%;position:absolute;transform:rotate(25deg)}

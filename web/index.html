@@ -888,6 +888,7 @@ async function cargarOfertaDemo(bid){
  <label>Servicios (una línea por servicio)<br><textarea id="d_serv" rows="4" cols="42">${esc((demo.servicios||[]).join("\n"))}</textarea></label>
  <div class="row"><label>Enlace a la agenda actual<br><input type="url" id="d_res" size="35" value="${esc(demo.enlace_reserva||"")}"></label>
  <label>Texto del botón<br><input id="d_btn" value="${esc(demo.boton||"")}"></label></div>
+ <p><label>Fotos autorizadas del negocio (JPG, PNG o WebP)<br><input type="file" id="d_fotos" accept="image/jpeg,image/png,image/webp" multiple></label> <button type="button" class="s" id="d_subir_fotos">Añadir fotos a la presentación</button><br><small>La demo prioriza las fotos más recientes. La primera que selecciones será la portada. Las imágenes de referencia se marcan como ilustrativas.</small></p>
  <p><button id="d_save">Guardar cambios de la demo</button> <a class="btn s" target="_blank" rel="noopener noreferrer" href="${base}/demo/vista">Vista privada</a> <a class="btn s" href="${base}/demo/exportar">Descargar HTML</a></p>`:
  '<button id="d_crear">Preparar demo</button><p><small>Usa los servicios guardados en la revisión y el enlace de reservas si está localizado.</small></p>'}
  <p id="f_oferta_msg" role="status"></p>`;
@@ -901,6 +902,22 @@ async function cargarOfertaDemo(bid){
  };
  $("#r_oferta_save").onclick=()=>actuar($("#r_oferta_save"),"PUT",base+"/recomendacion",{texto:$("#r_oferta_txt").value},"Recomendación guardada.");
  if(e.querySelector("#d_crear"))$("#d_crear").onclick=()=>actuar($("#d_crear"),"POST",base+"/demo",{},"Demo lista. Puedes editarla antes de compartir.");
+ if(e.querySelector("#d_subir_fotos"))$("#d_subir_fotos").onclick=async()=>{
+  const btn=$("#d_subir_fotos"), picker=$("#d_fotos"), m=$("#f_oferta_msg"); const fs=[...picker.files].slice(0,4);
+  if(!fs.length){m.textContent="Selecciona las fotos autorizadas que quieras subir.";return}
+  btn.disabled=true;let done=0;
+  try {
+   for(const f of fs.reverse()){
+    if(f.size>8000000)throw new Error("Cada imagen debe pesar 8 MB o menos.");
+    const data=await new Promise((ok,no)=>{const rd=new FileReader();rd.onerror=no;rd.onload=()=>ok(rd.result);rd.readAsDataURL(f)});
+    const r=await api("POST",base+"/photo",{filename:f.name,data});
+    if(!r.ok)throw new Error(r.data.error||"No se pudo añadir la foto.");
+    done++;
+   }
+   picker.value="";m.textContent=done+" fotos añadidas. Abre Vista privada para verlas.";
+  }catch(err){m.textContent=(done?done+" fotos añadidas. ":"")+(err.message||"No se pudo leer la imagen.")}
+  finally{btn.disabled=false}
+ };
  if(e.querySelector("#d_save"))$("#d_save").onclick=()=>actuar($("#d_save"),"PUT",base+"/demo",{
   titulo:$("#d_tit").value,subtitulo:$("#d_sub").value,servicios:$("#d_serv").value,enlace_reserva:$("#d_res").value,boton:$("#d_btn").value
  },"Cambios guardados.");

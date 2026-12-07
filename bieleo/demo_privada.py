@@ -6,7 +6,7 @@ from html import escape
 from string import Template
 from urllib.parse import urlsplit
 
-from . import completar, db, pipeline_web, presentacion_web
+from . import completar, db, images, pipeline_web, presentacion_web
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS demos_privadas(
     business_id INTEGER PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE,
@@ -106,36 +106,57 @@ HTML = Template("""<!doctype html>
 <style>:root{--p:$color;--soft:$soft}$css</style></head>
 <body><aside class="export-draft">Demo privada · No publicada</aside>
 <div class="top wrap"><span class="brand">$titulo</span><nav aria-label="Navegación">
-<a class="nav-link" href="#servicios">Servicios</a><a class="nav-link" href="#contacto">Contacto</a></nav></div>
+<a class="nav-link" href="#servicios">Servicios</a><a class="nav-link" href="#galeria">Galería</a><a class="nav-link" href="#contacto">Contacto</a></nav></div>
 <main class="wrap">
 <header class="hero"><div class="copy"><p class="kicker">$sector</p><h1>$titulo</h1><p class="lede">$subtitulo</p>
 <div class="actions">$reserva<a class="btn alt" href="#servicios">Ver servicios</a></div></div>$visual</header>
 <section class="panel" id="servicios"><p class="kicker">Qué puedes consultar</p><h2>$servicios_titulo</h2>$servicios</section>
+<section class="panel" id="galeria"><p class="kicker">Imágenes</p><h2>Galería</h2>$aviso<div class="gal">$galeria</div></section>
 <section class="panel" id="contacto"><div class="band"><p class="kicker">Visita y contacto</p><h2>Información práctica</h2>$contacto</div></section>
 </main><footer class="foot wrap">Borrador de presentación para revisión. No crea citas ni confirma disponibilidad.</footer>
 </body></html>""")
 
 
-def _foto_portada(bid, etiqueta):
-    """Reuse a photo uploaded as authorized for this business, offline and without tracking."""
-    base = (db.DATA / "media" / str(bid)).resolve()
+def _presentacion_fotos(bid, sector, color):
+    """Only images belonging to this business or local, labelled editorial illustrations."""
     mime = {".jpeg": "jpeg", ".jpg": "jpeg", ".png": "png", ".webp": "webp"}
-    for path in sorted((base / "authorized").glob("*")):
-        tipo = mime.get(path.suffix.lower())
+    media = []
+    restantes = 12_000_000  # Bound the standalone HTML size, even if many photos are uploaded.
+    for path in images.fotos_autorizadas(bid):
         try:
-            if (not tipo or path.is_symlink() or not path.is_file()
-                    or not path.resolve().is_relative_to(base) or path.stat().st_size > 8_000_000):
+            if path.stat().st_size > min(restantes, 8_000_000):
                 continue
             with path.open("rb") as f:
-                contenido = f.read(8_000_001)
-            if not contenido or len(contenido) > 8_000_000:
+                contenido = f.read(min(restantes, 8_000_000) + 1)
+            if not contenido or len(contenido) > min(restantes, 8_000_000):
                 continue
-            data = base64.b64encode(contenido).decode("ascii")
         except OSError:
             continue
-        return ('<figure class="visual visual--photo"><img alt="%s" src="data:image/%s;base64,%s">'
-                '<figcaption>Foto autorizada del negocio</figcaption></figure>') % (escape(etiqueta), tipo, data)
-    return presentacion_web.portada({}, "", etiqueta)
+        restantes -= len(contenido)
+        data = base64.b64encode(contenido).decode("ascii")
+        media.append({"image": path.name, "embedded": f"data:image/{mime[path.suffix.lower()]};base64,{data}",
+                      "caption": "Foto del negocio", "credit": "Foto autorizada del negocio"})
+        if len(media) == 4:
+            return media
+
+    sheet = ""
+    if sector == "peluqueria":
+        try:
+            raw = images.BANCO_PELUQUERIA.read_bytes()
+            if 0 < len(raw) <= 1_500_000:
+                sheet = "data:image/webp;base64," + base64.b64encode(raw).decode("ascii")
+        except OSError:
+            pass
+    for i in range(len(media), 4):
+        if sheet:
+            media.append({"image": "peluqueria-editorial.webp", "tile": i, "embedded": sheet,
+                          "caption": images.FOTOS_PELUQUERIA[i], "illustrative": True})
+        else:
+            label, svg = images.svg_sector(sector, color, i)
+            embedded = "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode("ascii")
+            media.append({"image": "ilustracion.svg", "embedded": embedded, "caption": label,
+                          "illustrative": True})
+    return media
 
 
 def render(bid):
@@ -165,9 +186,18 @@ def render(bid):
         contacto.append("<li><strong>Teléfono</strong>%s</li>" % escape(negocio["phone"]))
     if horas := pipeline_web.ficha_util(bid).get("horarios"):
         contacto.append("<li><strong>Horario publicado</strong>%s</li>" % escape(" · ".join(horas)))
+    portada, *fotos = _presentacion_fotos(bid, sector, color)
+    aviso = ('<p class="editorial-note">Las imágenes marcadas como ilustrativas son de referencia y no muestran el local.</p>'
+             if any(x.get("illustrative") for x in [portada, *fotos]) else "")
+    if portada.get("illustrative"):
+        portada["credit"] = "No muestra el local"
+    galeria = "".join('<figure>%s<figcaption>%s%s</figcaption></figure>' % (
+        presentacion_web.imagen(foto, "", etiqueta), escape(foto["caption"]),
+        ' <span class="tag">Imagen ilustrativa</span>' if foto.get("illustrative") else "") for foto in fotos)
     return HTML.substitute(titulo=escape(d["titulo"]), subtitulo=escape(d["subtitulo"]),
                            sector=escape(etiqueta), color=color, soft=soft, css=presentacion_web.CSS,
-                           visual=_foto_portada(bid, etiqueta), reserva=reserva,
+                           visual=presentacion_web.portada(portada, "", etiqueta), reserva=reserva,
                            servicios_titulo=servicios_titulo, servicios='<ul class="cards">' + items + '</ul>',
+                           aviso=aviso, galeria=galeria,
                            contacto='<ul class="facts">' + "".join(contacto) + '</ul>' if contacto
                            else '<p>La dirección, el horario y el teléfono están pendientes de confirmar.</p>')

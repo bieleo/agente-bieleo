@@ -34,7 +34,7 @@ def default_content(b, imgs, ficha=None):
     def pic(slot):
         i = im.get(slot, {})
         return {"image": i.get("file", ""), "illustrative": bool(i.get("illustrative")),
-                "credit": i.get("credit", ""), "caption": i.get("caption", "")}
+                "credit": i.get("credit", ""), "caption": i.get("caption", ""), "tile": i.get("tile")}
 
     base = "Información de servicios y contacto."
     if b["activity"]:
@@ -225,7 +225,7 @@ def replace_image(bid, target, rel):
         raise ValueError("Este negocio aún no tiene web.")
     c = copy.deepcopy(s["content"])
     node = c["hero"] if target == "hero" else c["gallery"][int(target.split(".")[1])]
-    node.update(image=rel, illustrative=False, credit="Foto autorizada del negocio")
+    node.update(image=rel, illustrative=False, credit="Foto autorizada del negocio", caption="Foto del negocio", tile=None)
     return save_site(bid, c, "Foto sustituida en " + target)
 
 
@@ -347,9 +347,8 @@ def render(bid, c, media_prefix, api_base="", *, export=None, booking_url=""):
     elif not moderno and not legado_demo and (h := hours_text(c["contact"]["hours"])):
         contacto.append(("Horario", e(h)))
     img_gal = [g for g in c["gallery"] if g.get("image")]
-    from urllib.parse import quote
-    gallery = "".join('<figure><img src="%s" alt="%s" loading="lazy"><figcaption>%s%s%s</figcaption></figure>'
-                      % (e(media_prefix + quote(g["image"], safe="/")), e(g.get("caption") or "Imagen de la galería"),
+    gallery = "".join('<figure>%s<figcaption>%s%s%s</figcaption></figure>'
+                      % (presentacion_web.imagen(g, media_prefix, "Imagen de la galería"),
                          e(g.get("caption") or ""), ' <span class="tag">Imagen ilustrativa</span>' if g.get("illustrative") else "",
                          '<br><small>%s</small>' % e(g["credit"]) if g.get("credit") else "") for g in img_gal)
     bk = ""

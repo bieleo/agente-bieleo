@@ -1,12 +1,39 @@
 """Agente Imágenes: usa fotos autorizadas del negocio; para lo que falte genera ilustraciones locales marcadas como tales."""
 import base64
 import html
+from pathlib import Path
+import shutil
 import uuid
 
 from . import db, pipeline_web
 
 SLOTS = ["portada", "g1", "g2", "g3"]
 OK_EXT = (".jpg", ".jpeg", ".png", ".webp")
+
+BANCO_PELUQUERIA = Path(__file__).with_name("recursos") / "peluqueria-editorial.webp"
+FOTOS_PELUQUERIA = ("Interior de inspiración", "Detalle de corte", "Acabado de color", "Herramientas de peluquería")
+
+
+def svg_sector(sector, color, slot):
+    if sector == "peluqueria":
+        label, kind = HAIR[slot]
+        return label, _scene(kind, label)
+    label = TEMAS.get(sector, TEMAS["general"])[slot]
+    return label, _sector_scene(sector, color, label, slot)
+
+
+def fotos_autorizadas(bid):
+    base = (db.DATA / "media" / str(bid)).resolve()
+    fotos = []
+    for p in (base / "authorized").glob("*"):
+        try:
+            if (p.suffix.lower() in OK_EXT and p.is_file() and not p.is_symlink()
+                    and p.resolve().is_relative_to(base)):
+                fotos.append((p.stat().st_mtime_ns, p))
+        except OSError:
+            continue
+    return [p for _, p in sorted(fotos, reverse=True)]
+
 
 HAIR = [
     ("Zona de corte: sillón y espejo", "chair"),
@@ -80,8 +107,7 @@ def _scene(kind, label):
 def prepare(bid, run_id=None):
     b = db.q("SELECT * FROM businesses WHERE id=?", (bid,))[0]
     base = db.DATA / "media" / str(bid)
-    auth = sorted(p for p in (base / "authorized").glob("*") if p.suffix.lower() in OK_EXT
-                  and p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(base.resolve()))
+    auth = fotos_autorizadas(bid)
     sector, _, color, _ = pipeline_web.perfil_sector(b["activity"])
     base.mkdir(parents=True, exist_ok=True)
     out = []
@@ -90,16 +116,20 @@ def prepare(bid, run_id=None):
             out.append({"slot": slot, "file": "authorized/" + auth[i].name, "illustrative": False,
                         "credit": "Foto autorizada del negocio", "caption": "Foto del local", "origin": "autorizada"})
         else:
-            if sector == "peluqueria":
-                label, kind = HAIR[i]
-                filename, svg = slot + ".svg", _scene(kind, label)
-            else:
-                label = TEMAS.get(sector, TEMAS["general"])[i]
-                filename, svg = sector + "-" + slot + ".svg", _sector_scene(sector, color, label, i)
+            if sector == "peluqueria" and BANCO_PELUQUERIA.is_file():
+                nombre = "peluqueria-editorial.webp"
+                if not any(img.get("file") == nombre for img in out):
+                    shutil.copyfile(BANCO_PELUQUERIA, base / nombre)
+                out.append({"slot": slot, "file": nombre, "tile": i, "illustrative": True,
+                            "credit": "Imagen de inspiración generada con IA; no muestra el local",
+                            "caption": FOTOS_PELUQUERIA[i], "origin": "muestra_editorial"})
+                continue
+            label, svg = svg_sector(sector, color, i)
+            filename = (slot if sector == "peluqueria" else sector + "-" + slot) + ".svg"
             (base / filename).write_text(svg, encoding="utf-8")
             out.append({"slot": slot, "file": filename, "illustrative": True,
                         "credit": "Ilustración generada en local", "caption": label, "origin": "generada"})
-    return {"images": out, "banco": "No se consultaron bancos de imágenes: fotos autorizadas o ilustraciones del sector generadas en local."}
+    return {"images": out, "banco": "Fotos autorizadas primero; las imágenes de inspiración llevan un aviso. No se consultaron bancos externos."}
 
 
 def save_photo(bid, filename, b64):
