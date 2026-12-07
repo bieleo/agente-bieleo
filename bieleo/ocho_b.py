@@ -1,11 +1,16 @@
-"""Cliente mínimo del 8B MCP oficial. Envía únicamente texto ficticio elaborado aquí."""
+"""Cliente del 8B MCP oficial: muestra genérica o datos públicos revisados de una ficha."""
 
 import json
+import secrets
+import threading
+import time
 import re
 import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+
+from . import db, pipeline_web
 
 MCP = "https://mcp.8b.com/mcp"
 HOST = "mcp.8b.com"
@@ -165,13 +170,14 @@ def _candidato(diseno, disponibles):
     raise RemotoError("8B no ofrece de momento un diseño compatible para esta demostración.")
 
 
-def _texto(fid, hint, section, site, sector, lema, servicios):
+def _texto(fid, hint, section, site, sector, lema, servicios, *, publico=False):
     h = hint.lower()
     sec = section.lower()
     if fid == "title":
-        return "%s · Muestra" % site
+        return "%s · Propuesta web" % site if publico else "%s · Muestra" % site
     if fid == "description":
-        return "Demostración ficticia de una web para %s. No admite reservas." % sector
+        return ("Propuesta de diseño para %s. No admite reservas." if publico else
+                "Demostración ficticia de una web para %s. No admite reservas.") % sector
     # Limpia valores de ejemplo del diseño sin inventar contactos, datos comerciales ni prueba social.
     if re.search(r"phone|email|address|postal|post code|social (handle|url)|copyright year|price|amount|currency|discount", h):
         return ""
@@ -204,7 +210,8 @@ def _texto(fid, hint, section, site, sector, lema, servicios):
     if "tagline" in h:
         return lema
     if ("description" in h or "paragraph" in h) and any(t in sec for t in ("about", "hero", "service", "intro")):
-        return "Ejemplo de presentación de %s. Contenido ilustrativo." % sector
+        return ("Propuesta de diseño para %s." if publico else
+                "Ejemplo de presentación de %s. Contenido ilustrativo.") % sector
     if "button" in h or "call to action" in h:
         return "Ver la muestra"
     if "heading" in h or "title" in h:
@@ -213,11 +220,11 @@ def _texto(fid, hint, section, site, sector, lema, servicios):
                 return label
         return ""
     if "hero" in sec:
-        return "Demostración ficticia"
+        return "Propuesta no publicada" if publico else "Demostración ficticia"
     return ""
 
 
-def _cuerpo(perfil, brief, design_id):
+def _cuerpo(perfil, brief, design_id, *, publico=False):
     _, site, sector, lema, servicios, imagen = perfil
     texts, images = {}, {}
     for section in brief.get("sections") or []:
@@ -229,7 +236,7 @@ def _cuerpo(perfil, brief, design_id):
             fid = f["id"]
             if not isinstance(f.get("max"), int) or f["max"] < 0:
                 continue
-            value = _texto(fid, str(f.get("hint") or ""), str(section.get("section") or ""), site, sector, lema, servicios)
+            value = _texto(fid, str(f.get("hint") or ""), str(section.get("section") or ""), site, sector, lema, servicios, publico=publico)
             if isinstance(f.get("word"), int) and f["word"] > 0 and any(len(w) > f["word"] for w in value.split()):
                 value = "Demo" if f["word"] >= 4 else ""
             texts[fid] = value[: min(f["max"], 3000)].rstrip()
@@ -261,12 +268,15 @@ def generar(d):
     encargo = d.get("encargo")
     if not isinstance(encargo, str) or not encargo.strip() or len(encargo) > 500:
         raise ValueError("Indica en hasta 500 caracteres un tipo de negocio ficticio para la muestra.")
+    return _generar(_perfil(encargo))
+
+
+def _generar(perfil, *, publico=False):
     try:
-        perfil = _perfil(encargo)
         catalogo = _call("explore_designs", {}).get("designs") or []
         diseno = _candidato(perfil[0], catalogo)
         brief = _call("get_design_brief", {"design_id": diseno, "language": "es"})
-        params = _cuerpo(perfil, brief, diseno)
+        params = _cuerpo(perfil, brief, diseno, publico=publico)
     except RemotoError as e:
         return _r("no_disponible", str(e))
     try:
@@ -277,7 +287,90 @@ def generar(d):
     links = _enlaces(resultado)
     if not links:
         return _r("sin_enlace", "8B respondió, pero no se obtuvo un enlace verificable. No se repitió la creación.")
-    msg = "Muestra ficticia en 8B accesible a quien tenga el enlace. No es una web publicada en tu dominio ni admite reservas."
+    msg = ("Propuesta en 8B" if publico else "Muestra ficticia en 8B") + (
+        " visible para quien tenga el enlace. No se publica en tu dominio ni admite reservas.")
     if resultado.get("warnings"):
         msg += " 8B avisó de limitaciones de diseño o imágenes. Revisa la vista previa."
     return _r("lista", msg, links)
+
+
+# Approval is one-use and bound to the exact data displayed for one CRM record.
+_PREPARADOS = {}
+_PREPARADOS_LOCK = threading.Lock()
+_TTL = 600
+
+
+def _dato_publico(value, limit):
+    t = " ".join(str(value or "").split())
+    # No contact details, links, markup or structured metadata in the public design fields.
+    if re.search(r"[@<>{}\[\]]|https?\s*:|www\.|(?:\d[\s().+\-]*){6,}|[€$£]", t, re.I):
+        return ""
+    return "".join(c for c in t if c.isalnum() or c in " .,'’&+·-/()").strip()[:limit]
+
+
+def _perfil_ficha(bid, modo):
+    negocio = pipeline_web.negocio(bid)
+    p = _perfil(negocio["activity"] or "")
+    if modo == "muestra":
+        return p
+    if modo != "publico":
+        raise ValueError("Elige muestra genérica o datos públicos.")
+    nombre = _dato_publico(negocio["name"], 75)
+    if not nombre:
+        raise ValueError("El nombre no se puede enviar sin incluir datos excluidos. Usa la muestra genérica.")
+    servicios = tuple(dict.fromkeys(t for x in pipeline_web.ficha_util(bid).get("servicios", [])[:8]
+                                   if (t := _dato_publico(x, 110))))
+    return (p[0], nombre, p[2], nombre, servicios or ("Consultar servicios",), p[5])
+
+
+def preparar_ficha(bid, modo):
+    perfil = _perfil_ficha(bid, modo)
+    clave = secrets.token_urlsafe(24)
+    ahora = time.monotonic()
+    with _PREPARADOS_LOCK:
+        for k in tuple(_PREPARADOS):
+            if ahora - _PREPARADOS[k][0] > _TTL:
+                del _PREPARADOS[k]
+        if len(_PREPARADOS) >= 128:
+            _PREPARADOS.pop(next(iter(_PREPARADOS)))
+        _PREPARADOS[clave] = (ahora, bid, modo, perfil)
+    return {"token": clave, "modo": modo, "nombre": perfil[1], "sector": perfil[2], "titular": perfil[3],
+            "servicios": list(perfil[4]), "busqueda_imagenes": perfil[5]}
+
+
+def propuesta_ficha(bid):
+    fila = db.q("SELECT data FROM propuestas_8b WHERE business_id=?", (bid,))
+    if not fila:
+        return {}
+    try:
+        datos = json.loads(fila[0]["data"])
+        return {**datos, "enlaces": _enlaces(datos["remoto"])}
+    except (ValueError, KeyError, TypeError):
+        return {}
+
+
+def generar_ficha(bid, peticion):
+    if not isinstance(peticion, dict) or peticion.get("confirmado") is not True:
+        raise ValueError("Revisa los datos y autoriza el envío a 8B.")
+    token = peticion.get("token")
+    if not isinstance(token, str):
+        raise ValueError("Prepara y revisa primero la propuesta.")
+    with _PREPARADOS_LOCK:
+        aprobacion = _PREPARADOS.get(token)
+        if not aprobacion or aprobacion[1] != bid or time.monotonic() - aprobacion[0] > _TTL:
+            raise ValueError("La revisión caducó o ya se usó. Prepara otra antes de enviar.")
+        _PREPARADOS.pop(token)
+    _, _, modo, perfil = aprobacion
+    if perfil != _perfil_ficha(bid, modo):
+        raise ValueError("La ficha cambió. Vuelve a revisar qué se enviará.")
+    resultado = _generar(perfil, publico=modo == "publico")
+    if resultado.get("estado") != "lista":
+        return resultado
+    urls = {x["tipo"]: x["url"] for x in resultado["enlaces"]}
+    una_url = next(iter(urls.values()))
+    remoto = {"id": una_url.rsplit("/", 1)[-1],
+              "preview_url": urls.get("vista_previa"), "download_url": urls.get("descarga")}
+    d = {"remoto": remoto, "modo": modo, "creada": time.strftime("%Y-%m-%d")}
+    db.ex("INSERT INTO propuestas_8b(business_id,data) VALUES(?,?) ON CONFLICT(business_id) DO UPDATE SET data=excluded.data",
+          (bid, json.dumps(d, ensure_ascii=False)))
+    return resultado

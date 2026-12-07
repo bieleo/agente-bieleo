@@ -938,12 +938,68 @@ ${Object.keys(src).length?`<details><summary>De dónde sale cada dato</summary>$
 ${b.notes.map(n=>`<div style="${n.done?"text-decoration:line-through;color:#888":""}">• <b>${esc(n.kind)}</b> ${esc(n.due)} <span style="white-space:pre-wrap">${esc(n.text)}</span> ${n.kind==="seguimiento"?`<a href="#" onclick="hecho(${n.id}).then(ficha);return false">${n.done?"reabrir":"hecho"}</a> `:""}<a href="#" onclick="quitar('notes',${n.id});return false">quitar</a></div>`).join("")}
 <h4>Contactos</h4><div class="row"><input id="cn" placeholder="Nombre"><input id="cr" placeholder="Cargo"><input id="cp" placeholder="Teléfono"><button class="s" onclick="contacto()">Añadir contacto</button></div>
 ${b.contacts.map(c=>`<div>• ${esc(c.name)} ${esc(c.role)} ${esc(c.phone)} <a href="#" onclick="quitar('contacts',${c.id});return false">quitar</a></div>`).join("")}</div>
-<div class="card"><h3>Web con reservas</h3><button onclick="pedir()">Pedir la web al Coordinador</button><div id="runs"></div><div id="site"></div></div>
+<div class="card"><h3>Web con reservas</h3><button onclick="pedir()">Pedir la web al Coordinador</button> <button type="button" class="s" id="f_ocho">Diseñar con 8B</button><div id="f_ocho_guardado"></div><div id="runs"></div><div id="site"></div></div>
 <div class="card"><h3>Agenda de reservas</h3><div id="agenda"></div></div>
 <div class="card"><h3>Asistente de atención al cliente</h3><div id="asis"></div></div>
 <div class="card"><h3>Contrato (agente Contratos)</h3><div id="contrato"></div></div>
 <div class="card"><h3>Publicidad y vídeo</h3><div id="pub"></div><div id="pubEd"></div></div>`;
-$("#fp_abrir").onclick=()=>abrirCompletar(b.id,b);$("#fp_buscar").onclick=()=>buscarWebFicha(b.id,b);$("#fp_google").onclick=()=>abrirGoogleFicha(b);cargarGoogleResumen(b.id);cargarResumenFichaPublica(b.id);cargarOfertaDemo(b.id);cargarAfectados(b.id);await runs();await site();agenda();asis();contrato();pub();chatInit("coordinador");if(window._abrirCrea){const c=window._abrirCrea;window._abrirCrea=null;pubAbrir(c)}timer=setInterval(runs,1500)}
+$("#f_ocho").onclick=()=>abrirOcho(b.id);cargarDisenoOcho(b.id);$("#fp_abrir").onclick=()=>abrirCompletar(b.id,b);$("#fp_buscar").onclick=()=>buscarWebFicha(b.id,b);$("#fp_google").onclick=()=>abrirGoogleFicha(b);cargarGoogleResumen(b.id);cargarResumenFichaPublica(b.id);cargarOfertaDemo(b.id);cargarAfectados(b.id);await runs();await site();agenda();asis();contrato();pub();chatInit("coordinador");if(window._abrirCrea){const c=window._abrirCrea;window._abrirCrea=null;pubAbrir(c)}timer=setInterval(runs,1500)}
+function linksOcho(enlaces){
+ return (enlaces||[]).map(x=>{const href=String(x.url||"");
+  if(!/^https:\/\/mcp\.8b\.com\/(p|download)\/[a-zA-Z0-9]{10}$/.test(href))return "";
+  return `<a class="btn s" target="_blank" rel="noopener noreferrer" href="${esc(href)}">${x.tipo==="descarga"?"Descargar HTML de 8B":"Abrir propuesta de 8B"}</a>`
+ }).filter(Boolean).join(" ");
+}
+async function cargarDisenoOcho(bid){
+ const e=$("#f_ocho_guardado");if(!e)return;
+ try{const r=await api("GET",`/api/privado/negocios/${bid}/8b`);if(r.ok&&e.isConnected&&r.data.enlaces?.length){
+  e.innerHTML=`<p><small>Propuesta externa de ${esc(r.data.creada)}. Se guarda como alternativa y no sustituye tu web.</small></p><p>${linksOcho(r.data.enlaces)}</p>`;
+ }}catch{}
+}
+function abrirOcho(bid){
+ mostrar("Diseñar con 8B",`<div id="o8_panel">
+ <p>8B prepara una página de una sola pieza. No publica en tu dominio ni activa reservas.</p>
+ <label>Contenido de la propuesta<br><select id="o8_modo">
+ <option value="muestra">Muestra genérica (sin datos del negocio)</option>
+ <option value="publico">Nombre público y servicios verificados</option></select></label>
+ <p><button class="s" id="o8_revisar">Revisar qué se enviará</button> <button class="s" id="o8_local">Volver a la demo local</button></p>
+ <div id="o8_envio"></div><div id="o8_estado" role="status"></div>
+ <p><small>Según 8B, quien tenga el enlace puede abrir la propuesta y el proveedor la conserva durante 90 días desde su creación o última descarga. No se envían fotos del negocio, dirección, teléfonos, correo ni notas; 8B usa imágenes de referencia. Para tus fotos, usa la demo local o sustituye las de referencia en el HTML descargado.</small></p></div>`);
+ const box=$("#o8_panel"),modo=$("#o8_modo"),revisar=$("#o8_revisar"),envio=$("#o8_envio"),estado=$("#o8_estado");
+ const base=`/api/privado/negocios/${bid}/8b`;
+ const live=()=>box.isConnected&&$("#dlg").open;
+ $("#o8_local").onclick=()=>{$("#dlg").close();$("#f_oferta_demo")?.scrollIntoView?.({block:"start"});};
+ modo.onchange=()=>{envio.innerHTML="";estado.textContent="";};
+ revisar.onclick=async()=>{
+  revisar.disabled=true;modo.disabled=true;envio.innerHTML="";estado.textContent="Preparando la revisión local…";
+  try{
+   const r=await api("POST",base+"/preparar",{modo:modo.value});
+   if(!live())return;
+   if(!r.ok){estado.textContent=r.data.error||"No se pudo preparar.";return;}
+   const d=r.data;estado.textContent="";
+   envio.innerHTML=`<p><b>Destino: 8B (mcp.8b.com)</b></p>
+   <ul><li>Nombre de la propuesta: ${esc(d.nombre)}</li><li>Sector: ${esc(d.sector)}</li>
+   <li>Titular: ${esc(d.titular)}</li><li>Servicios: ${esc(d.servicios.join(" · "))}</li>
+   <li>Búsqueda de imágenes genéricas: ${esc(d.busqueda_imagenes)}</li></ul>
+   <label><input type="checkbox" id="o8_ok"> Autorizo enviar estos datos a 8B para esta propuesta.</label>
+   <p><button id="o8_enviar" disabled>Generar propuesta con 8B</button></p>`;
+   const check=$("#o8_ok"),send=$("#o8_enviar");check.onchange=()=>send.disabled=!check.checked;
+   send.onclick=async()=>{
+    send.disabled=true;check.disabled=true;revisar.disabled=true;modo.disabled=true;
+    estado.textContent="Pidiendo el diseño a 8B…";
+    try{
+     const z=await api("POST",base,{token:d.token,confirmado:true});
+     if(!live())return;
+     const mensaje=z.ok?z.data.mensaje:z.data.error;
+     estado.innerHTML=`<p>${esc(mensaje||"8B no respondió.")}</p>${z.ok?linksOcho(z.data.enlaces):""}`;
+     if(z.ok&&z.data.estado==="lista")cargarDisenoOcho(bid);
+    }catch{if(live())estado.textContent="No llegó la respuesta. No se repitió el envío. Tu demo local sigue disponible.";}
+    finally{if(live()){envio.innerHTML="";revisar.disabled=false;modo.disabled=false;}}
+   };
+  }catch{if(live())estado.textContent="No se pudo preparar la revisión local.";}
+  finally{if(live()){revisar.disabled=false;modo.disabled=false;}}
+ };
+}
 async function cargarGoogleResumen(bid){
  const e=$("#fp_google_resumen");if(!e)return;
  try{const r=await api("GET",`/api/businesses/${bid}/google-ficha`);

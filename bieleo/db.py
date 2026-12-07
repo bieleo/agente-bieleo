@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS overture_places(id TEXT PRIMARY KEY, nombre TEXT, cat
 CREATE INDEX IF NOT EXISTS overture_coords ON overture_places(lat,lon);
 CREATE TABLE IF NOT EXISTS radar_revision_web(ref TEXT PRIMARY KEY, url TEXT NOT NULL, data TEXT NOT NULL, revisada TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS site_export_reviews(business_id INTEGER PRIMARY KEY REFERENCES sites(business_id) ON DELETE CASCADE, version INTEGER NOT NULL, fingerprint TEXT NOT NULL, modo_reserva TEXT NOT NULL, enlace_reserva TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS propuestas_8b(business_id INTEGER PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS demos_privadas(business_id INTEGER PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS recomendacion_manual(business_id INTEGER PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE, texto TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ficha_publica(business_id INTEGER PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE, data TEXT NOT NULL);

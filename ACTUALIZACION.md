@@ -77,3 +77,12 @@ El Radar clasifica cada ficha usando lo que ya se comprobó. Verde = varias nece
 - En **Negocios → Demo privada de Webs → Vista privada** se muestran una portada y tres imágenes de galería. Puedes añadir fotos autorizadas desde la propia ficha y descargar el HTML con las imágenes dentro. La demo prioriza esas fotos y no consulta ningún servicio externo.
 - Peluquerías y barberías: la app incluye cuatro imágenes fotográficas de inspiración generadas por IA. Se marcan como ilustrativas y **no** representan el local ni trabajos reales. Los demás sectores usan fotos autorizadas si se suben e ilustraciones del sector cuando faltan. Para propuestas de venta, revisa y sustituye los recursos ilustrativos según el caso.
 - Los nuevos encargos de Webs también reciben ese material. Las webs editadas anteriormente no se sobrescriben.
+
+## Diseñar con 8B desde una ficha
+
+1. **Negocios → abre el negocio → Web con reservas → Diseñar con 8B**. Puedes elegir una muestra genérica o usar el nombre público y los servicios verificados guardados en Completar ficha.
+2. Pulsa **Revisar qué se enviará**. Solo después de que marques y pulses **Generar propuesta con 8B** la app envía los datos que has podido revisar. No se envían fotos, contactos, dirección, notas, claves ni reservas. La conexión no usa tokens y no publica nada en tu dominio.
+3. La vista y el HTML de 8B quedan vinculados como propuesta alternativa, sin cambiar ni sustituir la web local. Cualquiera con el enlace temporal puede abrirla. Revisa textos, imágenes y enlaces antes de enseñar el borrador a un negocio.
+4. El conector de 8B usa imágenes de referencia; no admite adjuntar tus fotos. Usa **Demo privada de Webs → Añadir fotos a la presentación** para ver tu material propio o incorpora las fotos autorizadas después en el HTML de 8B. Si 8B no responde, puedes seguir con la demo local sin repetir el envío.
+
+[Documentación y condiciones de 8B](https://8b.com/mcp/).
