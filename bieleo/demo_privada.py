@@ -1,11 +1,12 @@
 """Borrador comercial local separado de la web y de la agenda del negocio."""
 
+import base64
 import json
 from html import escape
 from string import Template
 from urllib.parse import urlsplit
 
-from . import completar, db
+from . import completar, db, pipeline_web, presentacion_web
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS demos_privadas(
     business_id INTEGER PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE,
@@ -24,7 +25,7 @@ def _servicios(value):
 
 
 def _negocio(bid):
-    rows = db.q("SELECT name FROM businesses WHERE id=?", (bid,))
+    rows = db.q("SELECT name,activity,address,phone,neighborhood FROM businesses WHERE id=?", (bid,))
     if not rows:
         raise LookupError("Negocio no encontrado.")
     return rows[0]
@@ -59,9 +60,11 @@ def preparar(bid):
         if anterior:
             return anterior
         ficha = completar.leer(bid)
+        _, etiqueta, _, _ = pipeline_web.perfil_sector(negocio["activity"])
         d = {
             "titulo": _limpiar(negocio["name"], 110),
-            "subtitulo": "Descubre el negocio y sus servicios.",
+            "subtitulo": (f"{etiqueta} en {negocio['neighborhood']}." if negocio["neighborhood"]
+                          else f"{etiqueta}. Consulta los servicios y la información de contacto."),
             "servicios": _servicios(ficha.get("servicios", [])) if completar.fuente_verificada(ficha) else [],
             "enlace_reserva": _url_reserva(ficha),
             "boton": "Ver agenda del negocio",
@@ -98,46 +101,73 @@ HTML = Template("""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>$titulo · Demo privada</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f8f2e8;color:#182d2a;font:1rem/1.6 system-ui,sans-serif}
-main{width:min(70rem,100%);margin:auto;padding:clamp(1rem,5vw,4rem)}
-.hero{border-radius:1.75rem;background:#18453c;color:#fff4d8;padding:clamp(1.35rem,6vw,4.2rem);position:relative;overflow:hidden}
-.hero:after{content:'';position:absolute;inset:auto -12rem -14rem auto;width:32rem;height:32rem;border:2rem solid #2d6658;border-radius:50%;pointer-events:none}
-.hero>*{position:relative;z-index:1}
-.tag{display:inline-block;background:#ffe1a3;color:#4a3511;font-weight:700;font-size:.81rem;padding:.32rem .75rem;border-radius:5rem;letter-spacing:.03em}
-h1,h2{font-family:Georgia,serif;line-height:1.07;overflow-wrap:anywhere}
-h1{font-size:clamp(2.2rem,7vw,5.25rem);max-width:14ch;margin:1.1rem 0 .7rem}
-h2{font-size:clamp(1.6rem,4vw,2.4rem);margin:.2rem 0 1rem}
-.hero p{margin:0 0 1rem;max-width:48ch;color:#fff4d8}
-a{display:inline-block;padding:.65rem 1rem;color:#134236;background:#fff2cf;border-radius:.6rem;font-weight:750;text-decoration:underline;text-underline-offset:.2em}
-a:focus-visible{outline:3px solid #f5ca72;outline-offset:3px}
-section.servicios{padding:clamp(1rem,4vw,3rem) 0}
-ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem}
-li{background:#fffaf0;border:1px solid #dfcfb4;border-radius:.85rem;padding:1rem;overflow-wrap:anywhere}
-footer{color:#4b5752;font-size:.86rem;padding:1rem 0;border-top:1px solid #dfcfb4}
-</style></head>
-<body><main>
-<header class="hero"><span class="tag">Demo privada · No publicada</span>
-<h1>$titulo</h1><p>$subtitulo</p>$reserva</header>
-$servicios
-<footer>Borrador de presentación para revisión. No crea citas ni confirma disponibilidad.</footer>
-</main></body></html>""")
+<style>:root{--p:$color;--soft:$soft}$css</style></head>
+<body><aside class="export-draft">Demo privada · No publicada</aside>
+<div class="top wrap"><span class="brand">$titulo</span><nav aria-label="Navegación">
+<a class="nav-link" href="#servicios">Servicios</a><a class="nav-link" href="#contacto">Contacto</a></nav></div>
+<main class="wrap">
+<header class="hero"><div class="copy"><p class="kicker">$sector</p><h1>$titulo</h1><p class="lede">$subtitulo</p>
+<div class="actions">$reserva<a class="btn alt" href="#servicios">Ver servicios</a></div></div>$visual</header>
+<section class="panel" id="servicios"><p class="kicker">Qué puedes consultar</p><h2>$servicios_titulo</h2>$servicios</section>
+<section class="panel" id="contacto"><div class="band"><p class="kicker">Visita y contacto</p><h2>Información práctica</h2>$contacto</div></section>
+</main><footer class="foot wrap">Borrador de presentación para revisión. No crea citas ni confirma disponibilidad.</footer>
+</body></html>""")
+
+
+def _foto_portada(bid, etiqueta):
+    """Reuse a photo uploaded as authorized for this business, offline and without tracking."""
+    base = (db.DATA / "media" / str(bid)).resolve()
+    mime = {".jpeg": "jpeg", ".jpg": "jpeg", ".png": "png", ".webp": "webp"}
+    for path in sorted((base / "authorized").glob("*")):
+        tipo = mime.get(path.suffix.lower())
+        try:
+            if (not tipo or path.is_symlink() or not path.is_file()
+                    or not path.resolve().is_relative_to(base) or path.stat().st_size > 8_000_000):
+                continue
+            with path.open("rb") as f:
+                contenido = f.read(8_000_001)
+            if not contenido or len(contenido) > 8_000_000:
+                continue
+            data = base64.b64encode(contenido).decode("ascii")
+        except OSError:
+            continue
+        return ('<figure class="visual visual--photo"><img alt="%s" src="data:image/%s;base64,%s">'
+                '<figcaption>Foto autorizada del negocio</figcaption></figure>') % (escape(etiqueta), tipo, data)
+    return presentacion_web.portada({}, "", etiqueta)
 
 
 def render(bid):
     d = leer(bid)
     if not d:
         return ""
-    booking = ""
+    negocio = _negocio(bid)
+    sector, etiqueta, _, _ = pipeline_web.perfil_sector(negocio["activity"])
+    _, color, soft, ejemplos = presentacion_web.perfil(sector)
+    reserva = ""
     if d["enlace_reserva"]:
-        booking = '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (
+        reserva = '<a class="btn" href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (
             escape(d["enlace_reserva"], quote=True), escape(d["boton"]),
         )
-    servicios = ""
-    if d["servicios"]:
-        items = "".join("<li>%s</li>" % escape(line) for line in d["servicios"])
-        servicios = '<section class="servicios" aria-labelledby="servicios"><h2 id="servicios">Servicios</h2><ul>%s</ul></section>' % items
-    return HTML.substitute(titulo=escape(d["titulo"]), subtitulo=escape(d["subtitulo"]), reserva=booking, servicios=servicios)
+    elif negocio.get("phone") and (digitos := db.digits(negocio["phone"])):
+        tel = ("+" if negocio["phone"].strip().startswith("+") else "") + digitos
+        reserva = '<a class="btn" href="tel:%s">Llamar</a>' % escape(tel)
+    servicios_titulo = "Servicios" if d["servicios"] else "Propuesta de servicios"
+    items = "".join("<li>%s</li>" % escape(line) for line in d["servicios"])
+    if not items:
+        items = "".join("<li><strong>%s</strong><small>Idea por confirmar</small></li>" % escape(line)
+                        for line in ejemplos)
+    contacto = []
+    if negocio.get("address"):
+        contacto.append("<li><strong>Dirección</strong>%s</li>" % escape(negocio["address"]))
+    if negocio.get("phone"):
+        contacto.append("<li><strong>Teléfono</strong>%s</li>" % escape(negocio["phone"]))
+    if horas := pipeline_web.ficha_util(bid).get("horarios"):
+        contacto.append("<li><strong>Horario publicado</strong>%s</li>" % escape(" · ".join(horas)))
+    return HTML.substitute(titulo=escape(d["titulo"]), subtitulo=escape(d["subtitulo"]),
+                           sector=escape(etiqueta), color=color, soft=soft, css=presentacion_web.CSS,
+                           visual=_foto_portada(bid, etiqueta), reserva=reserva,
+                           servicios_titulo=servicios_titulo, servicios='<ul class="cards">' + items + '</ul>',
+                           contacto='<ul class="facts">' + "".join(contacto) + '</ul>' if contacto
+                           else '<p>La dirección, el horario y el teléfono están pendientes de confirmar.</p>')

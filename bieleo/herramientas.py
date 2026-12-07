@@ -23,14 +23,14 @@ def contrast(h1, h2="#ffffff"):
 def revisar_interfaz(bid):
     c = sitebuilder.get_site(bid)["content"]
     page = sitebuilder.render(bid, c, "/media/%d/" % bid)
-    ratio = contrast(c["brand"]["primary"])
+    ratio = contrast("#24201e")  # Actual primary button background from presentacion_web.CSS.
     checks = [
         {"name": "Vista móvil (viewport)", "ok": 'name="viewport"' in page, "detail": ""},
         {"name": "Todas las imágenes tienen texto alternativo", "ok": all('alt="' in t for t in re.findall(r"<img[^>]*>", page)), "detail": ""},
         {"name": "Cada campo del formulario tiene etiqueta", "ok": page.count("<label") >= len(re.findall(r"<input|<select", page)), "detail": ""},
-        {"name": "Botones legibles (contraste con texto blanco ≥ 3)", "ok": ratio >= 3, "detail": "contraste %.1f" % ratio},
+        {"name": "Botones legibles (contraste con texto blanco ≥ 4.5)", "ok": ratio >= 4.5, "detail": "contraste %.1f" % ratio},
     ]
-    avisos = ["El contraste del color principal (%.1f) es justo; para texto pequeño se recomienda 4.5 o más." % ratio] if 3 <= ratio < 4.5 else []
+    avisos = []
     if not all(x["ok"] for x in checks):
         raise RuntimeError("Interfaz: " + "; ".join(x["name"] for x in checks if not x["ok"]))
     return {"checks": checks, "avisos": avisos}

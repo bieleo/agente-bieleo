@@ -65,3 +65,9 @@ El Radar clasifica cada ficha usando lo que ya se comprobó. Verde = varias nece
 2. Pulsa **Actualizar afectados** en esa ficha. Verás el antes y el después y qué partes de Webs, Publicidad, Vídeo y Atención al cliente necesitan revisión. Marca solo los grupos que quieras aplicar.
 3. Las partes editadas a mano se mantienen. Si hay un conflicto, la propuesta lo indica y tras la confirmación queda una nota de revisión en el CRM. Titulares, fotos, estilo, duración de escenas y preguntas frecuentes personalizadas no se regeneran. La web actualizada conserva su historial de versiones; antes de exportarla como final hay que revisar de nuevo sus datos.
 4. Las respuestas nuevas se prueban en el **Simulador**. La actualización no activa WhatsApp, no publica, no crea reservas y no llama ni a Ollama ni a un proveedor de pago. Si ya hay un asistente en un canal real, no se pasa el nuevo enlace de reserva automáticamente; un enlace que cambió se deja de ofrecer hasta revisar y volver a activar el canal por separado.
+
+## Nueva presentación de la web y de la demo privada
+
+- **Negocios → abre la ficha → Preparar demo → Vista privada**: portada con diseño del sector, servicios y contacto. Sin servicios verificados, muestra ideas marcadas para revisión. Si ya hay una foto autorizada subida para ese negocio, se incluye también al descargar la demo.
+- **Web con reservas → vista previa** aplica el diseño nuevo a las webs ya guardadas sin modificar su contenido. Las fotos y la galería se muestran cuando existen. Sin imágenes, la portada usa un diseño gráfico y no simula fotos del local. Para descargas antiguas, exporta de nuevo.
+- Siguen siendo páginas locales hasta que decidas publicarlas. La descarga final no incluye servicios de ejemplo ni la agenda de prueba.

@@ -59,7 +59,7 @@ def registrar(route, Raw, need):
         if not page:
             return 404, {"error": "Aún no se ha preparado una demo."}
         headers = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow",
-                   "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'"}
+                   "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'"}
         if g[1] == "exportar":
             headers["Content-Disposition"] = "attachment; filename=demo-bieleo-%d.html" % bid
         return Raw(page.encode("utf-8"), "text/html; charset=utf-8", headers=headers)

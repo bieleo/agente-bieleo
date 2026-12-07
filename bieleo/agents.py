@@ -126,7 +126,8 @@ def step_calidad(bid, run_id):
         criticos.add(checks[-1]["name"])
     page = sitebuilder.render(bid, c, "/media/%d/" % bid, export="borrador")
     chk("La página renderiza sus secciones de borrador",
-        all(x in page for x in ('id="servicios"', 'id="galeria"', 'id="contacto"', 'id="legal"'))
+        all(x in page for x in ('aria-label="Navegación"', 'id="servicios"', 'id="contacto"', 'id="legal"'))
+        and (not any(g.get("image") for g in c["gallery"]) or 'id="galeria"' in page)
         and 'id="reservar"' not in page and 'name="viewport"' in page)
     if not checks[-1]["ok"]:
         criticos.add(checks[-1]["name"])

@@ -8,7 +8,7 @@ import json
 import re
 import zipfile
 
-from . import completar, db, learn, llm, pipeline_web
+from . import completar, db, learn, llm, pipeline_web, presentacion_web
 
 EXPORT_SCHEMA = """
 CREATE TABLE IF NOT EXISTS site_export_reviews(
@@ -128,7 +128,7 @@ def build(bid, run_id=None):
     texto_ia = "textos redactados con IA local: revísalos" if ia else motivo
     c["pipeline"] = {"run_id": run_id, "aprendizajes": applied, "ia": texto_ia, "fuentes": pipeline_web.fuentes(b, f)}
     ver = save_site(bid, c, "Borrador para " + (b["activity"] or "actividad pendiente"))
-    avisos = [] if imgs else ["No llegaron imágenes. Se conservó una web sin fotos; puedes añadirlas después."]
+    avisos = [] if imgs else ["No llegaron fotos. Se usó una portada gráfica; puedes sustituirla por una imagen del negocio."]
     return {"version": ver, "aprendizajes_aplicados": applied, "ia": texto_ia, "avisos": avisos}
 
 
@@ -262,32 +262,22 @@ def enlace_publico(bid):
 
 
 TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-%%ROBOTS%%<title>%%TITLE%%</title><style>
-:root{--p:%%PRIMARY%%;--bg:#fffaf5;--tx:#2a2420}*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
-section{max-width:960px;margin:0 auto;padding:32px 20px}h2{color:var(--p)}
-.hero{min-height:60vh;display:flex;align-items:flex-end;color:#fff;background-size:cover;background-position:center;position:relative}
-.hero div{padding:32px 20px;max-width:960px;margin:0 auto;width:100%}.hero h1{font-size:clamp(2rem,6vw,3.4rem);margin:0;text-shadow:0 2px 8px #0008}
-.btn{display:inline-block;background:var(--p);color:#fff;border:0;border-radius:8px;padding:12px 22px;font-size:1rem;cursor:pointer;text-decoration:none}
-.export-draft{padding:14px 20px;background:#fff3cd;color:#392700;font-weight:650;text-align:center}
-.tag{background:#0009;color:#fff;font-size:.75rem;padding:2px 8px;border-radius:99px}
-ul.sv{list-style:none;padding:0}ul.sv li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #e6dccf}ul.sv li span:first-child{flex:1}
-.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}figure{margin:0}figure img{width:100%;border-radius:10px;display:block}figcaption{font-size:.9rem;margin-top:6px}
-#sim{background:#fff3cd;border:1px solid #e0c36a;padding:8px 12px;border-radius:8px;margin-bottom:12px}
-#slots button{margin:4px;padding:8px 12px;border:1px solid var(--p);background:#fff;border-radius:8px;cursor:pointer}#slots button.on{background:var(--p);color:#fff}
-input,select{padding:10px;border:1px solid #cdbfae;border-radius:8px;font-size:1rem;max-width:100%;margin:4px 0}#msg{margin-top:12px;font-weight:600}
-</style></head><body>
+%%ROBOTS%%<title>%%TITLE%%</title><style>:root{--p:%%PRIMARY%%;--soft:%%SOFT%%}%%CSS%%</style></head><body>
 %%EXPORTNOTE%%
-<header class="hero" style="background-image:linear-gradient(#0006,#0008),url('%%HEROIMG%%')"><div><h1>%%HEADLINE%%</h1><p>%%SUB%%</p>%%HEROTAG%%
-%%BOOKBTN%%</div></header>
-<section id="servicios"><h2>Servicios</h2><ul class="sv">%%SERVICES%%</ul></section>
+<div class="top wrap"><span class="brand">%%HEADLINE%%</span><nav aria-label="Navegación">%%NAV%%</nav></div>
+<main class="wrap">
+<header class="hero"><div class="copy"><p class="kicker">%%SECTOR%%</p><h1>%%HEADLINE%%</h1><p class="lede">%%SUB%%</p>
+<div class="actions">%%BOOKBTN%%<a class="btn alt" href="#servicios">Ver servicios</a></div></div>%%VISUAL%%</header>
+<section class="panel" id="servicios"><p class="kicker">Qué puedes consultar</p><h2>%%SERVICETITLE%%</h2>%%SERVICES%%</section>
 %%ABOUT%%
-<section id="galeria"><h2>Galería</h2><div class="gal">%%GALLERY%%</div></section>
-<section id="contacto"><h2>Contacto</h2>%%CONTACT%%</section>
+%%GALLERY%%
+<section class="panel" id="contacto"><div class="band"><p class="kicker">Visita y contacto</p><h2>Información práctica</h2>%%CONTACT%%</div></section>
 %%BOOKING%%
-<footer id="legal"><section><details><summary>Aviso legal y privacidad</summary><p>Titular: %%LTITULAR%% · NIF/CIF: %%LNIF%% · Contacto: %%LEMAIL%%</p><p>%%LTEXTO%%</p></details></section></footer>
+</main>
+<footer id="legal" class="foot wrap"><section><details><summary>Aviso legal y privacidad</summary><p>Titular: %%LTITULAR%% · NIF/CIF: %%LNIF%% · Contacto: %%LEMAIL%%</p><p>%%LTEXTO%%</p></details></section></footer>
 </body></html>"""
 
-BOOKING = """<section id="reservar"><h2>Simulación de citas</h2><div id="sim">%%SIMTEXT%%</div>
+BOOKING = """<section class="panel" id="reservar"><h2>Simulación de citas</h2><div id="sim">%%SIMTEXT%%</div>
 <label>Servicio<br><select id="svc">%%OPTIONS%%</select></label><br><label>Día<br><input type="date" id="day"></label>
 <div id="slots"></div><label>Nombre<br><input id="nm" maxlength="80"></label><br><label>Teléfono<br><input id="ph" maxlength="20" inputmode="tel"></label><br>
 <label><input type="checkbox" id="cs"> Acepto que se traten mis datos para gestionar la cita (<a href="#legal">privacidad</a>)</label><br><button class="btn" id="go">Confirmar reserva</button><div id="msg" role="status"></div></section>
@@ -323,34 +313,45 @@ def render(bid, c, media_prefix, api_base="", *, export=None, booking_url=""):
     e = html.escape
     c = dict(c, legal=c.get("legal") or legal_default(db.q("SELECT * FROM businesses WHERE id=?", (bid,))[0]))
 
-    def tag(o):
-        return '<span class="tag">Imagen ilustrativa</span>' if o.get("illustrative") else ""
+    sector = c.get("sector", "general")
+    etiqueta, color, soft, _ = presentacion_web.perfil(sector)
     moderno = "sector" in c
     legado_demo = not moderno and str(c.get("placeholders", "")).startswith("Servicios, precios y horario son valores de ejemplo")
-    services = ""
-    for s in c["services"]:
-        ejemplo = s.get("estado") == "ejemplo" or legado_demo
+    servicios = []
+    hay_servicios = False
+    for servicio in c["services"]:
+        ejemplo = servicio.get("estado") == "ejemplo" or legado_demo
         if export == "final" and ejemplo:
             continue
-        precio = ("<b>%g €</b>" % s["price"] if s.get("precio_confirmado") else "")
-        duracion = ("<span>%d min</span>" % s["minutes"] if s.get("duracion_confirmada") else "")
-        etiqueta = " <small>(idea por confirmar)</small>" if ejemplo else ""
-        services += '<li><span>%s%s</span>%s%s</li>' % (e(s["name"]), etiqueta, duracion, precio)
-    if not services:
-        services = "<li>Información de servicios disponible al consultar con el negocio.</li>"
+        hay_servicios |= not ejemplo
+        detalles = ["Idea por confirmar"] if ejemplo else []
+        if not ejemplo and servicio.get("duracion_confirmada"):
+            detalles.append("%d min" % servicio["minutes"])
+        if not ejemplo and servicio.get("precio_confirmado"):
+            detalles.append("%g €" % servicio["price"])
+        servicios.append("<li><strong>%s</strong>%s</li>" % (
+            e(servicio["name"]), "<small>%s</small>" % e(" · ".join(detalles)) if detalles else ""))
+    service_title = "Servicios" if hay_servicios or not servicios else "Propuesta de servicios"
+    service_cards = ('<ul class="cards">' + "".join(servicios) + '</ul>' if servicios
+                     else "<p>Consulta los servicios disponibles con el negocio.</p>")
     contacto = []
-    telefono = c["contact"]["phone"]
-    if telefono and db.digits(telefono):
-        contacto.append('Teléfono: <a href="tel:%s">%s</a>' % (e(db.digits(telefono)), e(telefono)))
+    telefono = c["contact"]["phone"] or ""
+    if digits := db.digits(telefono):
+        tel = ("+" if telefono.strip().startswith("+") else "") + digits
+        contacto.append(('Teléfono', '<a href="tel:%s">%s</a>' % (e(tel), e(telefono))))
     if c["contact"]["address"] and not (legado_demo and c["contact"]["address"] in ("Barcelona",)):
-        contacto.append("Dirección: " + e(c["contact"]["address"]))
+        contacto.append(("Dirección", e(c["contact"]["address"])))
     horas = c["contact"].get("horarios_publicos") or []
     if horas:
-        contacto.append("Horario publicado: " + " · ".join(e(h) for h in horas))
+        contacto.append(("Horario publicado", " · ".join(e(h) for h in horas)))
     elif not moderno and not legado_demo and (h := hours_text(c["contact"]["hours"])):
-        contacto.append("Horario: " + e(h))
-    gallery = "".join('<figure><img src="%s" alt="%s" loading="lazy"><figcaption>%s %s<br><small>%s</small></figcaption></figure>'
-                      % (e(media_prefix + g["image"]), e(g["caption"]), e(g["caption"]), tag(g), e(g["credit"])) for g in c["gallery"])
+        contacto.append(("Horario", e(h)))
+    img_gal = [g for g in c["gallery"] if g.get("image")]
+    from urllib.parse import quote
+    gallery = "".join('<figure><img src="%s" alt="%s" loading="lazy"><figcaption>%s%s%s</figcaption></figure>'
+                      % (e(media_prefix + quote(g["image"], safe="/")), e(g.get("caption") or "Imagen de la galería"),
+                         e(g.get("caption") or ""), ' <span class="tag">Imagen ilustrativa</span>' if g.get("illustrative") else "",
+                         '<br><small>%s</small>' % e(g["credit"]) if g.get("credit") else "") for g in img_gal)
     bk = ""
     book_btn = ""
     draft = export != "final"
@@ -359,29 +360,42 @@ def render(bid, c, media_prefix, api_base="", *, export=None, booking_url=""):
         # Legacy auto-generated pages promised demo reservations in this stock sentence.
         subtitle = subtitle.removesuffix(" Reserva tu hueco en un minuto.")
     if export is None and c["booking"]["enabled"]:
-        book_btn = '<p><a class="btn" href="#reservar">%s</a></p>' % e(c["booking"]["button"] or "Probar reserva")
-        opts = "".join("<option>%s</option>" % e(s["name"]) for s in c["services"])
+        book_btn = '<a class="btn" href="#reservar">%s</a>' % e(c["booking"]["button"] or "Probar reserva")
+        opts = "".join("<option>%s</option>" % e(x["name"]) for x in c["services"])
         bk = (BOOKING.replace("%%SIMTEXT%%", _agenda_texto(bid))
               .replace("%%OPTIONS%%", opts).replace("%%API%%", _js(api_base)).replace("%%BID%%", _js(bid)))
     elif export == "final" and booking_url:
-        book_btn = '<p><a class="btn" href="%s" rel="noopener noreferrer">%s</a></p>' % (
+        book_btn = '<a class="btn" href="%s" rel="noopener noreferrer">%s</a>' % (
             e(booking_url), e(c["booking"]["button"] or "Reservar cita"))
+    elif telefono and db.digits(telefono):
+        book_btn = '<a class="btn" href="tel:%s">Llamar</a>' % e(tel)
+    else:
+        book_btn = '<a class="btn" href="#contacto">Ver información</a>'
+    about = (c.get("about") or {}).get("text") or ""
+    about_section = ("<section class=\"panel\" id=\"nosotros\"><p class=\"kicker\">El negocio</p>"
+                     "<h2>Sobre nosotros</h2><p>%s</p></section>" % e(about)) if about else ""
+    gallery_section = ('<section class="panel" id="galeria"><p class="kicker">Imágenes</p><h2>Galería</h2>'
+                       '<div class="gal">%s</div></section>' % gallery) if gallery else ""
+    nav = '<a href="#servicios">Servicios</a>' + ('<a href="#nosotros">Nosotros</a>' if about else "")
+    if gallery:
+        nav += '<a href="#galeria">Galería</a>'
+    nav += '<a href="#contacto">Contacto</a>'
     tokens = {
         "%%ROBOTS%%": '<meta name="robots" content="noindex,nofollow">' if draft else "",
         "%%EXPORTNOTE%%": (
             '<aside class="export-draft">BORRADOR DE DEMOSTRACIÓN · No publicar. '
             + ('Reservas desactivadas.' if export == "borrador" else 'Los datos pendientes no están confirmados.')
             + '</aside>') if draft else "",
-        "%%TITLE%%": e(c["hero"]["headline"]), "%%PRIMARY%%": c["brand"]["primary"],
-        "%%HEROIMG%%": e(media_prefix + c["hero"]["image"]), "%%HEADLINE%%": e(c["hero"]["headline"]),
-        "%%SUB%%": e(subtitle), "%%HEROTAG%%": tag(c["hero"]),
-        "%%BOOKBTN%%": book_btn,
-        "%%SERVICES%%": services, "%%GALLERY%%": gallery,
-        "%%CONTACT%%": "<p>" + ("<br>".join(contacto) or ("Contacto por confirmar." if draft else "Consulta con el negocio.")) + "</p>",
-        "%%BOOKING%%": bk,
-        "%%ABOUT%%": ('<section id="nosotros"><h2>Sobre nosotros</h2><p>%s</p></section>' % e(c["about"]["text"])) if (c.get("about") or {}).get("text") else "",
+        "%%TITLE%%": e(c["hero"]["headline"]), "%%HEADLINE%%": e(c["hero"]["headline"]),
+        "%%PRIMARY%%": presentacion_web.color_seguro(c["brand"]["primary"], color), "%%SOFT%%": soft,
+        "%%CSS%%": presentacion_web.CSS, "%%SECTOR%%": e(etiqueta), "%%NAV%%": nav,
+        "%%SUB%%": e(subtitle), "%%VISUAL%%": presentacion_web.portada(c["hero"], media_prefix, etiqueta),
+        "%%BOOKBTN%%": book_btn, "%%SERVICETITLE%%": service_title, "%%SERVICES%%": service_cards,
+        "%%GALLERY%%": gallery_section, "%%ABOUT%%": about_section, "%%BOOKING%%": bk,
+        "%%CONTACT%%": ('<ul class="facts">' + "".join("<li><strong>%s</strong>%s</li>" % x for x in contacto) + "</ul>")
+                      if contacto else ("<p>Contacto por confirmar.</p>" if draft else "<p>Consulta con el negocio.</p>"),
         "%%LTITULAR%%": e(c["legal"]["titular"]), "%%LNIF%%": e(c["legal"]["nif"] or "(pendiente)"),
-        "%%LEMAIL%%": e(c["legal"]["email"] or c["contact"]["phone"]), "%%LTEXTO%%": e(c["legal"]["texto"]),
+        "%%LEMAIL%%": e(c["legal"]["email"] or c["contact"]["phone"] or ""), "%%LTEXTO%%": e(c["legal"]["texto"]),
     }
     return re.sub(r"%%[A-Z]+%%", lambda m: tokens[m[0]], TEMPLATE)
 

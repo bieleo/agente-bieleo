@@ -145,8 +145,11 @@ class R(unittest.TestCase):
         bid = self.pelu("Lola Hair", "931000001")
         self.web(bid)
         sitebuilder.edit(bid, {"brand.primary": "#ffff00"})
-        with self.assertRaises(RuntimeError):
-            herramientas.revisar_interfaz(bid)
+        page = sitebuilder.render_served(bid)
+        self.assertIn("--p:#ffff00", page)
+        self.assertIn("background:#24201e;color:#fff", page)
+        contrastes = herramientas.revisar_interfaz(bid)["checks"]
+        self.assertTrue(next(x["ok"] for x in contrastes if "contraste" in x["name"]))
 
     def test_reservas_consentimiento_y_cancelar(self):
         bid = self.pelu("Lola Hair", "931000001")
