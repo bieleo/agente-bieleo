@@ -1,0 +1,1183 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agente Bieleo</title><style>
+:root{--p:#6d4aff;--p2:#a855f7;--p3:#ec4899;--pd:#2a1a6e;--bd:#e7e3f3;--bg:#f7f6fc;--tx:#1d1730;--mu:#6b6585;--sh:0 1px 2px #1d173008,0 8px 24px -12px #3b2a8a26;--shh:0 2px 4px #1d17300d,0 18px 40px -16px #6d4aff55;--gr:linear-gradient(135deg,var(--p),var(--p2) 60%,var(--p3))}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Inter","Segoe UI Variable","Segoe UI",system-ui,sans-serif;background:radial-gradient(1200px 500px at 0% -10%,#ece6ff 0,transparent 60%),radial-gradient(900px 400px at 100% 0,#fde7f3 0,transparent 55%),var(--bg);background-attachment:fixed;color:var(--tx);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.2;margin:.2em 0 .6em}h2{font-size:1.45rem;font-weight:750}h3{font-size:1.1rem;font-weight:700}
+a{color:var(--p);text-decoration:none;font-weight:500}a:hover{text-decoration:underline}
+nav{background:#ffffffc7;backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);border-bottom:1px solid #ffffff;box-shadow:0 1px 0 var(--bd),0 6px 20px -14px #3b2a8a40;padding:10px 20px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5}
+nav b{margin-right:18px;font-size:1.15rem;font-weight:800;letter-spacing:-.03em;background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav b::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--gr);margin-right:8px;vertical-align:1px;box-shadow:0 0 0 3px #6d4aff22}
+button,.btn{background:var(--gr);background-size:140% 140%;color:#fff;border:0;border-radius:10px;padding:8px 15px;cursor:pointer;font-size:.92rem;font-weight:600;font-family:inherit;text-decoration:none;display:inline-block;box-shadow:0 4px 14px -6px #6d4aff99;transition:transform .15s,box-shadow .15s,background-position .3s,filter .15s}
+button:hover:not(:disabled),.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px -8px #6d4affaa;background-position:100% 0;text-decoration:none}
+button:active:not(:disabled){transform:translateY(0)}button:focus-visible,.btn:focus-visible{outline:3px solid #6d4aff55;outline-offset:2px}
+button.s,.btn.s{background:#fff;color:var(--p);border:1px solid var(--bd);box-shadow:0 1px 2px #1d17300d}button.s:hover,.btn.s:hover{border-color:var(--p);background:#f5f2ff;box-shadow:0 4px 12px -6px #6d4aff55}
+button.d{background:linear-gradient(135deg,#e5484d,#c2185b);box-shadow:0 4px 14px -6px #e5484d99}
+nav button{background:transparent;color:var(--mu);box-shadow:none;border-radius:99px;padding:7px 14px}nav button:hover:not(:disabled){background:#6d4aff12;color:var(--p);box-shadow:none;transform:none}
+nav button.on{background:var(--gr);color:#fff;box-shadow:0 4px 14px -6px #6d4aff99}button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1140px;margin:0 auto;padding:24px 20px 60px;animation:fi .35s ease}@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:#fffffff2;border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:var(--sh);transition:box-shadow .2s,border-color .2s,transform .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.grid .card{margin-bottom:0}
+.agent{cursor:pointer;position:relative;overflow:hidden}.agent::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--gr);opacity:.0;transition:opacity .2s}
+.agent:hover{border-color:#cfc4ff;transform:translateY(-3px);box-shadow:var(--shh)}.agent:hover::before{opacity:1}
+.chip{font-size:.74rem;font-weight:600;padding:3px 10px;border-radius:99px;background:#efedf5;color:#4a4560;display:inline-block;letter-spacing:.01em}
+.trabajando{background:#fff4c2;color:#8a5a00}.hecha,.libre,.ok{background:#d9f7e3;color:#13703a}.fallida,.falta_dato,.mejora{background:#ffe0de;color:#b3261e}.omitida,.info{background:#ecebf2;color:#4a4560}
+.chip.trabajando::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px;animation:pu 1.2s infinite}@keyframes pu{50%{opacity:.25}}
+input,select,textarea{padding:9px 12px;border:1px solid var(--bd);border-radius:10px;font:inherit;max-width:100%;background:#fff;color:var(--tx);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px #6d4aff1f}input[type=checkbox],input[type=radio]{accent-color:var(--p);width:16px;height:16px;vertical-align:-3px}
+label{display:block;font-size:.84rem;font-weight:550;color:#4a4560;margin:8px 0}textarea{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}table{width:100%;border-collapse:separate;border-spacing:0}
+th{font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);font-weight:650;background:#faf9fe}td,th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd)}
+tr.c{cursor:pointer;transition:background .15s}tr.c:hover,.it:hover{background:#f4f0ff}
+.warn{background:linear-gradient(135deg,#fff8e1,#fff3d0);border:1px solid #f3dc8f;border-left:4px solid #f0b429;padding:10px 14px;border-radius:12px;margin:10px 0;color:#5c4400}
+.err{color:#d0302a}small{color:var(--mu)}
+dialog{border:0;border-radius:20px;max-width:680px;width:92%;padding:24px;box-shadow:0 30px 80px -20px #1d173066;animation:fi .25s ease}dialog::backdrop{background:#1d173055;backdrop-filter:blur(4px)}
+iframe{border:1px solid var(--bd);border-radius:14px;width:100%;height:520px;background:#fff;box-shadow:var(--sh)}iframe.m{width:390px;display:block;margin:auto;border-radius:28px;border:8px solid #1d1730}
+.two{display:grid;grid-template-columns:minmax(260px,1fr) 1.4fr;gap:16px}@media(max-width:800px){.two{grid-template-columns:1fr}main{padding:16px 12px 40px}.card{padding:16px}}
+#lista{max-height:520px;overflow:auto}.it{padding:10px 12px;border-bottom:1px solid var(--bd);cursor:pointer;border-radius:8px;transition:background .15s}.sv{background:#d9f7e3}
+#map{position:relative;height:520px;min-width:0;overflow:hidden;border:1px solid var(--bd);border-radius:16px;background:#e6e3f0;cursor:grab;user-select:none;touch-action:none;box-shadow:var(--sh);isolation:isolate}
+#map.dragging{cursor:grabbing}#map.marcando:not(.dragging){cursor:crosshair}
+.map-base,.map-pins{position:absolute;inset:0;pointer-events:none}
+#map img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;border:0;border-radius:0;box-shadow:none;pointer-events:none}
+.mk{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #fff;background:var(--p);padding:0;box-shadow:0 2px 8px #0006;pointer-events:auto}
+.mk:hover:not(:disabled){transform:scale(1.25)}.mk.sv{background:#1b8a3a}.mk.mko{background:#126e91}
+.map-area,.map-punto{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.map-area{border:2px solid #1069b0;background:#178bd32b}.map-punto{width:15px;height:15px;background:#075bb9;border:2px solid white;box-shadow:0 0 0 2px #075bb9}
+.attr{position:absolute;right:6px;bottom:4px;font-size:.7rem;background:#fffd;padding:1px 6px;border-radius:6px}
+.map-aviso{position:absolute;left:10px;bottom:28px;max-width:85%;background:#fffd;padding:4px 8px;border-radius:6px;font-size:.77rem;pointer-events:none}
+@media(max-width:800px){.radar-grid #map{grid-row:1;height:400px}}
+/* Prioridad y CRM no comparten color: el aro oscuro identifica negocios guardados. */
+.mk.op-alta,.op-chip.op-alta,.op-muestra.op-alta{--pc:#167447;--pf:#d7f4e3}
+.mk.op-media,.op-chip.op-media,.op-muestra.op-media{--pc:#ab6506;--pf:#fff1c8}
+.mk.op-baja,.op-chip.op-baja,.op-muestra.op-baja{--pc:#ad3145;--pf:#ffe2e6}
+.mk.op-pendiente,.op-chip.op-pendiente,.op-muestra.op-pendiente{--pc:#687386;--pf:#e9edf4}
+#lista .it.sv{background:#f1f3f6;border-left:3px solid #474f63}#map .mk{background:var(--pc,#687386)}#map .mk.sv{box-shadow:0 0 0 2px #202338,0 2px 6px #0005}
+.op-chip{color:var(--pc);background:var(--pf);border:1px solid currentColor}.op-leyenda{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0}.op-muestra{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pc);margin-right:4px}.op-detalle{margin:8px 0}
+.chat{height:260px;overflow:auto;background:linear-gradient(180deg,#faf8ff,#f5f2ff);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column}
+.b1,.b2{max-width:80%;padding:9px 14px;border-radius:16px;margin:4px 0;white-space:pre-wrap;animation:fi .25s ease;line-height:1.45}
+.b1{background:var(--gr);color:#fff;margin-left:auto;border-bottom-right-radius:5px;box-shadow:0 4px 14px -8px #6d4aff}.b2{background:#fff;border:1px solid var(--bd);border-bottom-left-radius:5px;box-shadow:0 1px 2px #1d17300a;align-self:flex-start}
+.b2 button{margin-top:6px}#pens{color:var(--mu);font-style:italic}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#d6cff0;border-radius:99px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background-color:#b9adec}
+
+/* ---- barra lateral ---- */
+body{padding-left:248px}
+nav{position:fixed;left:0;top:0;bottom:0;width:248px;flex-direction:column;align-items:stretch!important;flex-wrap:nowrap!important;gap:4px!important;padding:22px 14px!important;border-bottom:0!important;border-right:1px solid var(--bd);box-shadow:8px 0 30px -22px #3b2a8a55!important;z-index:50;overflow-y:auto}
+nav b{display:block;margin:0 0 22px!important;padding:4px 10px 18px;border-bottom:1px dashed var(--bd);font-size:1.25rem!important}
+nav button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border-radius:12px!important;padding:11px 14px!important;font-size:.95rem}
+nav button::before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+nav button.on{box-shadow:0 8px 20px -10px #6d4affaa!important}
+nav button:hover:not(.on){transform:translateX(3px)!important}
+nav button[data-v="oficina"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6'/%3E%3C/svg%3E")}
+nav button[data-v="radar"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 12l6-6'/%3E%3C/svg%3E")}
+nav button[data-v="negocios"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2'/%3E%3Cpath d='M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18'/%3E%3C/svg%3E")}
+nav button[data-v="aprendizajes"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z'/%3E%3C/svg%3E")}
+nav button[data-v="conexiones"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E")}
+nav button[data-v="pruebas"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01'/%3E%3C/svg%3E")}
+@media(max-width:860px){body{padding-left:0}nav{position:sticky;bottom:auto;width:auto;flex-direction:row;overflow-x:auto;padding:10px 12px!important;border-right:0;border-bottom:1px solid var(--bd)!important}nav b{border:0;margin:0 10px 0 0!important;padding:6px 0;white-space:nowrap}nav button{width:auto;white-space:nowrap;padding:8px 12px!important}}
+/* ---- retratos ---- */
+.agent{display:flex;gap:14px;align-items:flex-start}.agent .ab{min-width:0;flex:1}
+.pt{flex:none;border-radius:50%;padding:3px;background:#fff;box-shadow:0 0 0 2px var(--bd),0 10px 22px -12px #3b2a8a80;transition:transform .25s}
+.pt svg{display:block;border-radius:50%}
+.agent:hover .pt{transform:rotate(-4deg) scale(1.06)}
+.pt.trabajando{box-shadow:0 0 0 3px #f5b400,0 0 0 7px #f5b40033;animation:pr 1.4s infinite}@keyframes pr{50%{box-shadow:0 0 0 3px #f5b400,0 0 0 11px #f5b40000}}
+.pt.libre,.pt.hecha{box-shadow:0 0 0 3px #3fbf74,0 10px 22px -12px #3b2a8a80}
+.pt.fallida,.pt.falta_dato{box-shadow:0 0 0 3px #e5484d,0 10px 22px -12px #3b2a8a80}
+.ph{display:flex;align-items:center;gap:18px}.ph h2{margin:0}
+#ex_final[hidden]{display:none!important}
+</style></head><body>
+<nav><b>Agente Bieleo</b><button data-v="oficina">Oficina</button><button data-v="radar">Radar</button><button data-v="negocios">Negocios</button><button data-v="aprendizajes">Aprendizajes</button><button data-v="conexiones">Conexiones</button><button data-v="pruebas">Pruebas de fallo</button></nav>
+<main id="main"></main><dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(m,p,b){const r=await fetch(p,{method:m,headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});let d={};try{d=await r.json()}catch(e){}return{ok:r.ok,status:r.status,data:d}}
+const ST={pendiente:"Pendiente",trabajando:"Trabajando…",hecha:"Hecha",fallida:"Falló",falta_dato:"Falta un dato",omitida:"En espera"};
+const ETAPAS=["nuevo","contactado","propuesta","cliente","descartado"];
+let view="oficina",cur=null,filtro="",filtroEtapa="",timer=null;
+function go(v,id){if(view==="radar"&&v!=="radar"){window.MAPA?.destroy();RD.marcando=false}view=v;cur=id||cur;if(["oficina","radar","negocios","aprendizajes","conexiones","pruebas"].includes(v))cur=null;if(id)cur=id;clearInterval(timer);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));({oficina,radar,previa,negocios,ficha,agente,aprendizajes,conexiones,pruebas})[v]()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+function mostrar(t,h){$("#dlg").innerHTML=`<h3>${t}</h3>${h}<p><button class="s" onclick="$('#dlg').close()">Cerrar</button></p>`;$("#dlg").showModal()}
+const fileText=i=>new Promise(r=>{const f=i.files[0];if(!f)return r(null);const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsText(f)});
+
+/* ---------- Chat con agentes ---------- */
+function chatHtml(k,bid,alto){const b=bid||"null";return `<div class="chat" id="ch_${k}" style="height:${alto||260}px"></div><div class="row"><input id="chi_${k}" size="60" style="flex:1" placeholder="${k==="coordinador"?"Dale una orden al Coordinador…":"Escribe una orden o una pregunta…"}" onkeydown="if(event.key==='Enter')chatEnviar('${k}',${b})"><button onclick="chatEnviar('${k}',${b})">Enviar</button><button class="s" onclick="chatSend('${k}','ayuda',${b})">Ayuda</button><button class="s" onclick="chatLimpiar('${k}')">Borrar historial</button></div>`}
+async function chatInit(k){const h=(await api("GET","/api/chat/"+k)).data,c=$("#ch_"+k);if(!c)return;c.innerHTML=h.length?h.map(m=>`<div class="${m.role==="usuario"?"b1":"b2"}">${esc(m.text)}</div>`).join(""):`<div class="b2">Hola, soy ${k==="coordinador"?"el Coordinador":"un agente"}. Escribe «ayuda» para ver lo que sé hacer.</div>`;c.scrollTop=c.scrollHeight}
+async function chatSend(k,t,bid){const c=$("#ch_"+k);if(c){c.insertAdjacentHTML("beforeend",`<div class="b1">${esc(t)}</div><div class="b2" id="pens">Trabajando…</div>`);c.scrollTop=c.scrollHeight}
+ const r=await api("POST","/api/chat/"+k,{texto:t,bid}),p=document.getElementById("pens");if(p)p.remove();
+ const d=r.ok?r.data:{respuesta:r.data.error||"Error",enlaces:[],opciones:[]};
+ if(c){c.insertAdjacentHTML("beforeend",`<div class="b2">${esc(d.respuesta)}${d.enlaces.map(e=>`<br><button class="s" data-e="${esc(JSON.stringify(e))}">${esc(e.texto)}</button>`).join("")}${d.opciones.map(o=>`<br><button class="s" data-o="${esc(o.enviar)}" data-k="${k}" data-b="${bid||""}">${esc(o.texto)}</button>`).join("")}</div>`);c.scrollTop=c.scrollHeight}}
+function chatEnviar(k,bid){const i=$("#chi_"+k),t=i.value.trim();if(!t)return;i.value="";chatSend(k,t,bid)}
+async function chatLimpiar(k){if(confirm("¿Borrar el historial de esta conversación?")){await api("DELETE","/api/chat/"+k);chatInit(k)}}
+function abrirEnlace(e){if(e.herramienta)window._toolCreativo=e.herramienta;if(e.url){window.open(e.url,"_blank");return}if(e.vista==="radar"&&e.zona!==undefined){RD.zona=e.zona||"";RD.centro=null;RD.marcando=false;RD.act=e.act;saveRD();RD.autoBuscar=true}if(e.creatividad)window._abrirCrea=e.creatividad;go(e.vista,e.id)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b){abrirEnlace(JSON.parse(b.dataset.e));return}const o=e.target.closest("[data-o]");if(o)chatSend(o.dataset.k,o.dataset.o,o.dataset.b?+o.dataset.b:null)});
+
+
+/* ---------- Retratos dibujados ---------- */
+function retrato(key,size){let h=2166136261;for(const c of String(key))h=Math.imul(h^c.charCodeAt(0),16777619);const R=n=>{h=Math.imul(h^(h>>>13),1274126177)>>>0;return h%n};
+const pk=a=>a[R(a.length)],ink="#2b2140",
+skin=pk(["#f6d3b8","#eebd98","#d9a074","#b97a52","#8a5636","#f3c9a8"]),
+hair=pk(["#2b1d16","#5a3621","#a0522d","#d9a441","#1c1c24","#8c8c96","#7a2e1f"]),
+bg=pk(["#e6defc","#fde2ec","#dff3e8","#fff1cf","#dbeefc","#f8e1d2"]),
+cl=pk(["#6d4aff","#ec4899","#14a37f","#f08c2e","#3b82f6","#a855f7","#334155"]),
+hs=R(6),gl=R(4)===0,bd=hs===4?R(2)===0:R(5)===0,ey=R(3),mo=R(3),u=key.replace(/\W/g,"");
+const st=`stroke="${ink}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"`;
+let back="",front="";
+if(hs===0)front=`<path d="M37 52c-2-18 10-29 24-29s25 10 22 29c-4-8-10-12-16-13-6 6-18 9-30 13z" fill="${hair}" ${st}/>`;
+if(hs===1){back=`<path d="M33 52c-4 20-2 34 4 42h46c6-8 8-22 4-42z" fill="${hair}" ${st}/>`;front=`<path d="M36 55c-3-20 9-32 24-32s27 12 24 32c-10-2-20-8-26-18-4 9-12 15-22 18z" fill="${hair}" ${st}/>`}
+if(hs===2){front=[[40,38],[48,29],[60,25],[72,29],[80,38],[36,48],[84,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${8+R(3)}" fill="${hair}" ${st}/>`).join("")}
+if(hs===3)front=`<circle cx="60" cy="20" r="9" fill="${hair}" ${st}/><path d="M37 52c-2-17 9-28 23-28s25 11 23 28c-6-9-14-13-23-13s-17 4-23 13z" fill="${hair}" ${st}/>`;
+if(hs===4)front=`<path d="M39 42c4-11 12-15 21-15s17 4 21 15c-6-4-13-6-21-6s-15 2-21 6z" fill="${hair}" opacity=".85" ${st}/>`;
+if(hs===5){back=`<path d="M34 50c-6 14-4 30 0 40l10-4c-4-10-4-24 0-36zM86 50c6 14 4 30 0 40l-10-4c4-10 4-24 0-36z" fill="${hair}" ${st}/>`;front=`<path d="M36 54c-2-19 10-31 24-31s26 12 24 31c-8-10-16-15-24-15s-17 5-24 15z" fill="${hair}" ${st}/>`}
+const eyes=ey===0?`<path d="M48 56q4-4 8 0M64 56q4-4 8 0" fill="none" ${st}/>`:`<ellipse cx="52" cy="56" rx="2.6" ry="${ey===1?3.2:2.4}" fill="${ink}"/><ellipse cx="68" cy="56" rx="2.6" ry="${ey===1?3.2:2.4}" fill="${ink}"/><circle cx="53" cy="55" r=".9" fill="#fff"/><circle cx="69" cy="55" r=".9" fill="#fff"/>`;
+const mouth=[`<path d="M53 69q7 6 14 0" fill="none" ${st}/>`,`<path d="M52 68q8 9 16 0z" fill="#fff" ${st}/>`,`<path d="M55 70q5 3 10 0" fill="none" ${st}/>`][mo];
+const hatch=[0,1,2,3,4].map(i=>`<path d="M${30+i*4} ${112-i*2}l6-12" ${st} stroke-width=".8" opacity=".35"/>`).join("");
+return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="Retrato"><defs><filter id="rg${u}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${R(50)}"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter><filter id="pp${u}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feColorMatrix in="n" type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .12"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter><clipPath id="cp${u}"><circle cx="60" cy="60" r="60"/></clipPath></defs>
+<g clip-path="url(#cp${u})"><rect width="120" height="120" fill="${bg}" filter="url(#pp${u})"/><circle cx="${25+R(70)}" cy="${20+R(30)}" r="${18+R(14)}" fill="#fff" opacity=".45"/>
+<g transform="translate(-12 -4) scale(1.2)"><g filter="url(#rg${u})">${back}
+<path d="M12 124c3-26 22-38 48-38s45 12 48 38z" fill="${cl}" ${st}/>${hatch}
+<path d="M51 74v14c3 4 15 4 18 0V74z" fill="${skin}" ${st}/><path d="M46 88l14 12 14-12" fill="none" ${st} stroke="#ffffff" opacity=".8"/>
+<ellipse cx="37.5" cy="58" rx="4" ry="6" fill="${skin}" ${st}/><ellipse cx="82.5" cy="58" rx="4" ry="6" fill="${skin}" ${st}/>
+<path d="M38 52c0-17 10-27 22-27s22 10 22 27c0 16-9 28-22 28S38 68 38 52z" fill="${skin}" ${st}/>
+<path d="M44 66c3 8 8 12 16 13" fill="none" ${st} stroke-width=".9" opacity=".35"/>
+${front}
+<path d="M47 ${49-R(2)}q5-3 10 0M63 ${49-R(2)}q5-3 10 0" fill="none" ${st} stroke="${hair==="#d9a441"?ink:hair}" stroke-width="2.2"/>
+${eyes}<path d="M60 58q-3 6 0 8h2" fill="none" ${st} stroke-width="1.3"/>
+<circle cx="46" cy="65" r="4.5" fill="#ff7a8a" opacity=".28"/><circle cx="74" cy="65" r="4.5" fill="#ff7a8a" opacity=".28"/>
+${bd?`<path d="M40 60c0 14 8 22 20 22s20-8 20-22c-4 6-8 8-12 8-3-3-13-3-16 0-4 0-8-2-12-8z" fill="${hair}" ${st}/>`:""}${mouth}
+${gl?`<circle cx="52" cy="56" r="7" fill="#ffffff33" ${st}/><circle cx="68" cy="56" r="7" fill="#ffffff33" ${st}/><path d="M59 56h2M45 55l-7-2M75 55l7-2" ${st}/>`:""}
+</g></g></g><circle cx="60" cy="60" r="58.5" fill="none" stroke="${ink}" stroke-opacity=".12"/></svg>`}
+/* ---------- Oficina ---------- */
+async function oficina(){
+$("#main").innerHTML=`<div class="card"><div class="ph"><div class="pt">${retrato("coordinador",64)}</div><h2>Coordinador</h2></div><p>Dale tus órdenes con tus palabras (por ejemplo «Crea la web de Pelu Marta», «Busca peluquerías en Gràcia» o «Haz un cartel para stories»). Reparte el trabajo entre los agentes y te enseña el resultado. No envía, publica ni gasta nada por su cuenta.</p>${chatHtml("coordinador",null,300)}<p><a href="#" onclick="go('agente','coordinador');return false">Instrucciones e IA del Coordinador</a></p></div><div id="of_dyn"></div>`;
+chatInit("coordinador");
+const draw=async()=>{if(view!=="oficina")return;const [d,a]=await Promise.all([api("GET","/api/agents"),api("GET","/api/analytics")]),el=$("#of_dyn");if(!el)return;const ag=d.data,an=a.data;
+el.innerHTML=`<div class="card"><h3>Resumen del Analista</h3><p>Negocios: <b>${an.negocios}</b> · Webs hechas: <b>${an.webs_hechas}</b> · Reservas: <b>${an.reservas}</b> · Aprendizajes por revisar: <b>${an.aprendizajes_pendientes}</b> · Tareas pendientes: <b>${ag.coordinador.pendientes}</b></p>
+<p>Etapas: ${Object.entries(an.por_etapa).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")||"—"}<br>Web: ${Object.entries(an.por_web).map(([k,v])=>`${esc(k.replace("_"," "))} ${v}`).join(" · ")||"—"}</p>
+<b>Seguimientos (vencidos y próximos 7 días)</b>${an.seguimientos.length?an.seguimientos.map(s=>`<div><input type="checkbox" onchange="hecho(${s.id})"> <span class="${s.vencido?"err":""}">${esc(s.due)}</span> · <a href="#" onclick="go('ficha',${s.business_id});return false">${esc(s.business)}</a>: ${esc(s.text)}</div>`).join(""):"<div><small>Nada pendiente.</small></div>"}</div>
+<h3>Agentes (${ag.agents.length}) — pulsa uno para hablar con él, darle instrucciones y elegir su IA y sus fuentes</h3><div class="grid">${ag.agents.map(a=>`<div class="card agent" onclick="go('agente','${esc(a.key)}')"><div class="pt ${esc(a.state)}">${retrato(a.key,76)}</div><div class="ab"><b>${esc(a.name)}</b> <span class="chip ${esc(a.state)}">${esc(a.state)}</span><br><small>${esc(a.job.slice(0,90))}…</small><br><small>Herramientas: ${a.tools.length}${a.ia&&a.ia.provider!=="none"?" · IA: "+esc(a.ia.model):""}</small></div></div>`).join("")}</div>`};
+await draw();timer=setInterval(draw,3000)}
+async function hecho(id){await api("POST","/api/notes/"+id+"/done");if(view==="oficina")draw_();else if(view==="ficha")ficha()}
+function draw_(){oficina()}
+
+const CRE_DEST={webs:"8b",imagenes:"openverse",publicidad:"openverse",video:"ffmpeg"};
+function linkCreativo(x){
+ try{const u=new URL(String(x||""));return ["http:","https:"].includes(u.protocol)&&!u.username&&!u.password?u.href:""}catch{return ""}
+}
+function herramientasCreativas(k){
+ if(!CRE_DEST[k])return "";
+ if(k==="webs")return `<div class="card" id="creativo"><h3>8B · borrador de página</h3><p>Describe el sector. La app solo envía a 8B una plantilla genérica con datos ficticios; no envía tu texto ni los datos del CRM. La vista previa se puede abrir con su enlace. No pases nombres de clientes, teléfonos ni datos privados. No se publica en un dominio ni se modifica tu web actual.</p>
+ <textarea id="b8_text" rows="3" maxlength="500" placeholder="Ejemplo: una página en castellano para una peluquería, con secciones de servicios y contacto. Usa datos ficticios."></textarea>
+ <p><label><input type="checkbox" id="b8_ok"> Autorizo solicitar a 8B un borrador genérico para este sector.</label></p>
+ <button id="b8_run">Pedir borrador a 8B</button><div id="b8_res" role="status"></div></div>`;
+ if(k==="video")return '<div class="card" id="creativo"><h3>FFmpeg · editar clips del PC</h3><div id="ff_estado">Comprobando FFmpeg…</div></div>';
+ return `<div class="card" id="creativo"><h3>Openverse · fotos reutilizables</h3><p>Busca por tema genérico, sin datos de clientes. Comprueba en la página original que la licencia sigue vigente antes de usar la foto.</p>
+ <label>Descripción de la foto<br><input id="opv_query" maxlength="120" size="35" placeholder="Ejemplo: interior de peluquería moderna"></label>
+ <button id="opv_run">Buscar fotos</button><div id="opv_res" role="status"></div></div>`;
+}
+function toolMessage(el,t){if(el?.isConnected)el.textContent=t}
+function focoCreativo(tool){
+ const k=cur;if(CRE_DEST[k]!==tool)return;
+ const e=$("#creativo");e?.scrollIntoView?.({behavior:"smooth",block:"start"});e?.querySelector("input,textarea,select")?.focus();
+}
+async function initCreativas(k){
+ const a=$("#creativo");if(!a)return;
+ if(k==="webs"){
+  const b=$("#b8_run"),out=$("#b8_res");
+  b.onclick=async()=>{
+   if(!$("#b8_ok").checked){toolMessage(out,"Marca la autorización para este borrador.");return}
+   const encargo=$("#b8_text").value.trim();if(!encargo){toolMessage(out,"Escribe primero el encargo.");return}
+   $("#b8_ok").checked=false;b.disabled=true;toolMessage(out,"Preparando el borrador…");
+   try{
+    const z=await api("POST","/api/creativo/8b",{encargo,confirmado:true});if(!out.isConnected)return;
+    if(!z.ok){toolMessage(out,z.data.error||"8B no respondió.");return}
+    const links=(z.data.enlaces||[]).map(x=>({href:linkCreativo(x.url),tipo:x.tipo})).filter(x=>x.href);
+    out.innerHTML=`<p>${esc(z.data.mensaje||"Borrador solicitado.")}</p>`+links.map(x=>`<p><a target="_blank" rel="noopener noreferrer" href="${esc(x.href)}">${x.tipo==="descarga"?"Descargar el borrador":"Abrir vista de 8B"}</a></p>`).join("");
+   }catch{toolMessage(out,"No llegó la respuesta de 8B. No se reintentó automáticamente.")}
+   finally{b.disabled=false}
+  };return
+ }
+ if(k==="video"){await cargarFFmpeg();return}
+ const b=$("#opv_run"),out=$("#opv_res");
+ b.onclick=async()=>{
+  const consulta=$("#opv_query").value.trim();if(!consulta){toolMessage(out,"Escribe qué foto buscas.");return}
+  b.disabled=true;toolMessage(out,"Buscando fotos…");
+  try{
+   const z=await api("POST","/api/creativo/openverse",{consulta});if(!out.isConnected)return;
+   if(!z.ok){toolMessage(out,z.data.error||"Openverse no respondió.");return}
+   const rows=z.data.resultados||[];
+   out.innerHTML=(rows.length?"":"<p>No encontré resultados con los filtros de licencia.</p>")+rows.map(x=>{
+    const f=linkCreativo(x.url_fuente),l=linkCreativo(x.url_licencia);
+    return `<div class="it"><b>${esc(x.titulo)}</b> · ${esc(x.autor||"Autor no indicado")} · ${l?`<a target="_blank" rel="noopener noreferrer" href="${esc(l)}">${esc(x.licencia)}</a>`:esc(x.licencia)}
+    ${f?` · <a target="_blank" rel="noopener noreferrer" href="${esc(f)}">Abrir original</a>`:""}<br><small>${esc(x.atribucion||"")}</small></div>`
+   }).join("")+`<p><small>${esc(z.data.aviso||"")}</small></p>`;
+  }catch{toolMessage(out,"No se pudo completar la búsqueda.")}
+  finally{b.disabled=false}
+ }
+}
+async function cargarFFmpeg(msg=""){
+ const e=$("#ff_estado");if(!e)return;let r;
+ try{r=await api("GET","/api/creativo/ffmpeg")}catch{toolMessage(e,"No se pudo comprobar FFmpeg.");return}
+ if(!e.isConnected)return;if(!r.ok){toolMessage(e,r.data.error||"No se pudo comprobar FFmpeg.");return}
+ const d=r.data,opts=(xs)=>xs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+ e.innerHTML=`<p>${esc(d.mensaje||"")}</p><p>Copia tus clips y archivos SRT en <code>${esc(d.entrada)}</code> y pulsa Actualizar archivos.</p>
+ <button id="ff_reload" class="s">Actualizar archivos</button>
+ <div class="row"><label>Clip<br><select id="ff_arch">${opts(d.videos||[])}</select></label>
+ <label>Operación<br><select id="ff_op"><option value="recortar">Recortar</option><option value="vertical">Vertical 9:16</option><option value="subtitulos">Añadir pista de subtítulos</option></select></label>
+ <label id="ff_ini_wrap">Inicio (segundos)<br><input type="number" min="0" step="0.1" id="ff_ini" value="0"></label>
+ <label id="ff_fin_wrap">Fin (segundos)<br><input type="number" min="0" step="0.1" id="ff_fin"></label>
+ <label id="ff_enc_wrap" hidden>Encuadre<br><select id="ff_enc"><option value="ajustar">Conservar todo el encuadre</option><option value="recortar">Recortar al centro</option></select></label>
+ <label id="ff_srt_wrap" hidden>Archivo SRT<br><select id="ff_srt">${opts(d.subtitulos||[])}</select></label>
+ <label id="ff_modo_wrap" hidden>Cómo incluir los subtítulos<br><select id="ff_modo"><option value="visibles">Visibles (para redes)</option><option value="pista">Pista activable</option></select></label>
+ <button id="ff_go" ${d.disponible&&d.videos?.length?"":"disabled"}>Procesar clip</button></div><p>Salida: <code>${esc(d.salida)}</code></p><p id="ff_msg" role="status">${esc(msg)}</p>`;
+ $("#ff_reload").onclick=()=>cargarFFmpeg();$("#ff_op").onchange=()=>{
+  const o=$("#ff_op").value;
+  $("#ff_ini_wrap").hidden=$("#ff_fin_wrap").hidden=o!=="recortar";$("#ff_enc_wrap").hidden=o!=="vertical";$("#ff_srt_wrap").hidden=$("#ff_modo_wrap").hidden=o!=="subtitulos";
+ };
+ $("#ff_go").onclick=async()=>{
+  const b=$("#ff_go"),note=$("#ff_msg"),operacion=$("#ff_op").value;
+  const body={archivo:$("#ff_arch").value,operacion,inicio:$("#ff_ini").value,fin:$("#ff_fin").value,encuadre:$("#ff_enc").value,subtitulos:$("#ff_srt").value,modo_subtitulos:$("#ff_modo").value};
+  if(operacion==="recortar"&&!body.fin){toolMessage(note,"Pon el segundo de fin.");return}
+  b.disabled=true;$("#ff_reload").disabled=true;toolMessage(note,"Procesando en tu PC…");
+  try{const z=await api("POST","/api/creativo/ffmpeg",body);toolMessage(note,z.ok?(z.data.mensaje||"Clip guardado.")+" "+(z.data.ruta||z.data.archivo||""):(z.data.error||"No se pudo procesar."))}
+  catch{toolMessage(note,"No se pudo terminar el procesamiento.")}
+  finally{b.disabled=false;if(b.isConnected)$("#ff_reload").disabled=false}
+ };
+}
+
+/* ---------- Pantalla de un agente ---------- */
+const ST2={pendiente:"Pendiente",trabajando:"Trabajando…",hecha:"Hecha",fallida:"Falló",falta_dato:"Falta un dato",omitida:"En espera"};
+function iaForm(k){return `<div class="row"><label>Nombre<br><input id="ni_n"></label><label>Tipo<br><select id="ni_t" onchange="document.getElementById('ni_u').style.display=document.getElementById('ni_k').style.display=this.value==='openai'?'block':'none'"><option value="ollama">Ollama (local)</option><option value="openai">Servidor compatible OpenAI (local)</option></select></label><label>Modelo<br><input id="ni_m" placeholder="qwen3:8b"></label><label id="ni_u" style="display:none">Dirección local, p. ej. http://127.0.0.1:1234/v1<br><input id="ni_b" size="34"></label><label id="ni_k" style="display:none">Clave API (se guarda cifrada)<br><input type="password" id="ni_a"></label><button class="s" onclick="iaAdd('${k}')">${k==="_"?"Añadir":"Añadir y asignar a este agente"}</button></div>`}
+function iaCard(k,a,ia){const cs=ia.conexiones.filter(x=>x.local),asig=(a.ia&&a.ia.conexion)||"";return `<div class="card"><h3>IA de ${esc(a.name)}</h3><p><small>${esc(a.ia_para)} Sin IA, el agente trabaja con reglas y plantillas, y lo que genere la IA siempre se valida.</small></p>
+<div class="row"><label>IA asignada<br><select id="ag_ia"><option value="">Sin IA</option>${cs.map(c=>`<option value="${esc(c.id)}" ${c.id===asig?"selected":""}>${esc(c.nombre)} (${c.local?"local":"nube"} · ${esc(c.modelo)})</option>`).join("")}</select></label>
+<label>Modelo (opcional)<br><input id="ag_mod" value="${esc(asig&&a.ia.model||"")}" placeholder="p. ej. qwen3:8b"></label><button onclick="agIa('${k}')">Guardar</button> <button class="s" onclick="iaProbar('${k}')">Probar</button></div>
+<details><summary>Añadir una IA nueva a la lista</summary>${iaForm(k)}<small>Las IAs añadidas sirven para todos los agentes. Opciones gratuitas: Conexiones.</small>${cs.length?cs.map(c=>`<div>• ${esc(c.nombre)} · ${esc(c.tipo)} · ${esc(c.base_url)} <a href="#" onclick="iaDel('${esc(c.id)}','${k}');return false">quitar</a></div>`).join(""):""}</details>
+</div>`}
+async function agente(){const k=cur,[ra,ria]=await Promise.all([api("GET","/api/agente/"+k),api("GET","/api/ia")]);if(!ra.ok){go("oficina");return}const a=ra.data,ia=ria.data;
+$("#main").innerHTML=`<p><button class="s" onclick="go('oficina')">← Oficina</button></p>
+<div class="card"><div class="ph"><div class="pt ${esc(a.state)}">${retrato(k,104)}</div><h2>${esc(a.name)} <span class="chip ${esc(a.state)}">${esc(a.state)}</span></h2></div><p>${esc(a.job)}</p><p><small>Ajustes: ${esc(a.settings)}</small></p></div>
+<div class="card"><h3>Habla con ${esc(a.name)}</h3>${chatHtml(k,null,300)}</div>
+<div class="card"><h3>Tus instrucciones para ${esc(a.name)}</h3><p><small>Se suman a lo que sabe este agente y a sus mensajes a la IA. No pueden anular la regla de no inventar datos. También puedes escribirle en el chat «Recuerda que…».</small></p><textarea id="ag_instr" rows="4">${esc(a.instrucciones)}</textarea><p><button onclick="agInstr('${k}')">Guardar instrucciones</button></p></div>
+${a.puede_ia?iaCard(k,a,ia):""}${k==="buscador"?'<div id="ovCard"></div><div id="r_web_cfg"></div><div id="fuentesCard"></div>':""}${k==="imagenes"?'<div class="card"><h3>Fuentes de imágenes</h3><p>Fotos autorizadas del negocio (las subes en su ficha) e ilustraciones locales marcadas como ilustrativas. Puedes buscar fotos reutilizables con Openverse sin tocar tus ilustraciones locales.</p></div>':""}
+${herramientasCreativas(k)}
+<div class="card"><h3>Herramientas</h3>${a.tools.length?a.tools.map(t=>`<div>• <b>${esc(t.nombre)}</b>${t.descripcion?": "+esc(t.descripcion):""} <small>(${esc(t.coste)})</small></div>`).join(""):"<small>Sin herramientas.</small>"}</div>
+<div class="card"><h3>Conocimientos aprobados</h3>${a.learnings.length?a.learnings.map(l=>`<div>• ${esc(l.path)} = ${esc(JSON.parse(l.value||"null"))} <small>(${l.scope==="sector"?"todo el sector":"un negocio"})</small></div>`).join(""):"<small>Todavía ninguno. Los propone el agente y los apruebas en «Aprendizajes».</small>"}</div>
+<div class="card"><h3>Entregas y actividad</h3>${[...a.tasks,...a.log].length?[...a.tasks,...a.log].map(t=>`<div>• ${esc(t.business||"")} ${esc(t.title)} — <span class="chip ${t.status}">${ST2[t.status]||esc(t.status)}</span> ${t.error?`<small class="${t.status==="fallida"?"err":""}">${esc(t.error)}</small>`:""}</div>`).join(""):"<small>Sin actividad todavía.</small>"}</div>`;
+chatInit(k);if(k==="buscador"){ovCard();configurarRadarWeb();fuentesCard()}else if(CRE_DEST[k]){initCreativas(k);if(window._toolCreativo){const t=window._toolCreativo;window._toolCreativo=null;focoCreativo(t)}}}
+async function agInstr(k){const r=await api("POST","/api/agente/"+k+"/instrucciones",{texto:$("#ag_instr").value});alert(r.ok?"Guardado":r.data.error)}
+async function agIa(k){const r=await api("POST","/api/ia-asignar/"+k,{conexion:$("#ag_ia").value,modelo:$("#ag_mod").value});alert(r.ok?"Guardado":r.data.error);agente()}
+async function iaAdd(k){const r=await api("POST","/api/ia",{nombre:$("#ni_n").value,tipo:$("#ni_t").value,modelo:$("#ni_m").value,base_url:$("#ni_b").value,api_key:$("#ni_a").value});if(!r.ok){alert(r.data.error);return}if(k!=="_")await api("POST","/api/ia-asignar/"+k,{conexion:r.data.id,modelo:$("#ni_m").value});(k==="_"?conexiones:agente)()}
+async function iaDel(id,k){if(confirm("¿Quitar esta IA? Los agentes que la usan se quedan sin IA.")){await api("DELETE","/api/ia/"+id);(k==="_"?conexiones:agente)()}}
+
+/* ----- Fuentes de negocios del Buscador ----- */
+async function fuentesCard(){const d=(await api("GET","/api/fuentes")).data,el=$("#fuentesCard");if(!el)return;
+const campo=(k,t)=>`<label>${t}<br><input id="fj_${k}" size="18"></label>`;
+el.innerHTML=`<div class="card"><h3>Fuentes de negocios</h3><p><small>Integradas: OpenStreetMap y Overture Places. Añade las tuyas: aparecerán como casillas en el Radar y sus datos salen marcados con su nombre.</small></p>
+${d.fuentes.length?d.fuentes.map(f=>`<div>• <b>${esc(f.nombre)}</b> (${esc(f.tipo)}${f.tipo!=="json"?", "+f.filas+" filas":""}) <a href="#" onclick="fuProbar(${f.id});return false">probar</a> <a href="#" onclick="fuDel(${f.id});return false">quitar</a></div>`).join(""):"<small>Aún no has añadido ninguna.</small>"}
+<details><summary>Añadir una lista pegada</summary><label>Nombre<br><input id="fp_n" value="Mi lista"></label><label>Una línea por negocio: nombre; dirección; teléfono; web; barrio; actividad<br><textarea id="fp_t" rows="5"></textarea></label><button class="s" onclick="fuPegar()">Añadir</button></details>
+<details><summary>Añadir un archivo CSV</summary><p><small>Copia el CSV a esta carpeta: <code>${esc(d.carpeta)}</code></small></p>${d.archivos.length?`<label>Archivo<br><select id="fc_a">${d.archivos.map(a=>`<option>${esc(a)}</option>`).join("")}</select></label><label>Nombre de la fuente<br><input id="fc_n" value="Mi CSV"></label><button class="s" onclick="fuCsvPrep()">Preparar</button><div id="fc_map"></div>`:"<small>No hay ningún CSV en la carpeta todavía.</small>"}</details>
+<details><summary>Añadir una API (JSON)</summary><p><small>Para servicios que te den datos de negocios en JSON (con tu propia clave si la piden). La dirección debe ser https y puede llevar {q}, {zona} y {actividad}. Las rutas usan puntos, p. ej. <code>results.0.name</code>.</small></p>
+<div class="row"><label>Nombre<br><input id="fj_nombre" value="Mi API"></label><label>Dirección (https://…)<br><input id="fj_url" size="44"></label><label>Ruta de la lista de resultados<br><input id="fj_ruta" placeholder="results"></label><label>Cabecera de la clave (opcional)<br><input id="fj_cab" placeholder="Authorization"></label><label>Clave (se guarda cifrada)<br><input type="password" id="fj_clave"></label></div>
+<div class="row">${campo("nombre","Campo: nombre")}${campo("direccion","Campo: dirección")}${campo("telefono","Campo: teléfono")}${campo("web","Campo: web")}${campo("lat","Campo: latitud")}${campo("lon","Campo: longitud")}${campo("barrio","Campo: barrio")}</div><button class="s" onclick="fuApi()">Añadir</button></details></div>`}
+async function fuPegar(){const r=await api("POST","/api/fuentes/pegar",{nombre:$("#fp_n").value,texto:$("#fp_t").value});if(!r.ok)alert(r.data.error);fuentesCard()}
+async function fuDel(id){if(confirm("¿Quitar esta fuente y sus datos?")){await api("DELETE","/api/fuentes/"+id);fuentesCard()}}
+async function fuProbar(id){const r=await api("POST",`/api/fuentes/${id}/probar`,{zona:"",actividad:"Peluquería"});alert(r.ok?`Devuelve ${r.data.total} negocios de peluquería. Ejemplos:\n`+r.data.ejemplos.map(x=>`• ${x.name} — ${x.address||"sin dirección"}`).join("\n"):r.data.error)}
+async function fuCsvPrep(){const a=$("#fc_a").value,r=await api("GET","/api/fuentes/cabeceras?archivo="+encodeURIComponent(a));if(!r.ok){alert(r.data.error);return}const d=r.data,cs=[["nombre","Nombre del negocio"],["actividad","Actividad"],["direccion","Dirección"],["barrio","Barrio"],["telefono","Teléfono"],["email","Email"],["web","Web"],["lat","Latitud"],["lon","Longitud"]];
+$("#fc_map").innerHTML=`<p>Comprueba que cada campo apunta a su columna:</p><div class="row">${cs.map(([k,t])=>`<label>${t}<br><select id="fm_${k}"><option value="">— no usar —</option>${d.cabeceras.map(h=>`<option ${d.detectado[k]===h?"selected":""}>${esc(h)}</option>`).join("")}</select></label>`).join("")}</div><p><small>Primera fila: ${esc((d.muestra[0]||[]).slice(0,8).join(" | "))}</small></p><button onclick="fuCsvCrear()">Importar</button>`}
+async function fuCsvCrear(){const mapa={};document.querySelectorAll("[id^=fm_]").forEach(s=>{if(s.value)mapa[s.id.slice(3)]=s.value});const r=await api("POST","/api/fuentes/csv",{nombre:$("#fc_n").value,archivo:$("#fc_a").value,mapa});if(!r.ok)alert(r.data.error);fuentesCard()}
+async function fuApi(){const campos={};["nombre","direccion","telefono","web","lat","lon","barrio"].forEach(k=>{const v=$("#fj_"+k).value.trim();if(v)campos[k]=v});const r=await api("POST","/api/fuentes/json",{nombre:$("#fj_nombre").value,url:$("#fj_url").value,ruta_lista:$("#fj_ruta").value,cabecera:$("#fj_cab").value,clave:$("#fj_clave").value,campos});if(!r.ok)alert(r.data.error);fuentesCard()}
+
+/* ----- Overture (pantalla del Buscador) ----- */
+async function ovCard(){
+ const r=await api("GET","/api/overture"), el=$("#ovCard"); if(!el||!r.ok)return;const d=r.data;
+ el.innerHTML=`<div class="card"><h3>Overture Places · Barcelona</h3><p>Fuente abierta local. No usa la API de Foursquare ni gasta llamadas de pago.</p><p>Copia el ZIP <b>Overture-Barcelona-CSV.zip</b> (o el CSV descomprimido) en <code>${esc(d.carpeta)}</code>. El GeoJSON no hace falta.</p><p>${d.filas?`${d.filas.toLocaleString("es-ES")} fichas · edición ${esc(d.edicion)}`:"Aún no importado."}</p>${d.archivos.length?`<select id="ov_a">${d.archivos.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("")}</select> <button id="ov_import">Importar Overture</button><p id="ov_result" role="status"></p>`:""}</div>`;
+ const b=$("#ov_import");if(b)b.onclick=async()=>{b.disabled=true;$("#ov_result").textContent="Importando la fuente…";try{const z=await api("POST","/api/overture/importar",{archivo:$("#ov_a").value});if(!b.isConnected)return;if(z.ok){RD.fuentes.overture=true;saveRD();await ovCard()}else $("#ov_result").textContent=z.data.error||"No se pudo importar."}catch(e){if($("#ov_result"))$("#ov_result").textContent="No se pudo completar la importación."}finally{b.disabled=false}};
+}
+
+/* ---------- Publicidad y vídeo (en la ficha) ---------- */
+const PUB={cur:null},FMT_C={instagram_post:"Instagram / Facebook cuadrado",instagram_vertical:"Instagram vertical 4:5",story:"Story / Reel / TikTok / estado de WhatsApp",facebook:"Facebook horizontal",cartel_a4:"Cartel A4 para imprimir"};
+const FMT_V={story:FMT_C.story,instagram_vertical:FMT_C.instagram_vertical,instagram_post:FMT_C.instagram_post,facebook:FMT_C.facebook};
+const opts=(m,sel)=>Object.entries(m).map(([k,v])=>`<option value="${k}" ${k===sel?"selected":""}>${esc(v)}</option>`).join("");
+async function pub(){const l=(await api("GET",`/api/businesses/${cur}/creatividades`)).data,el=$("#pub");if(!el)return;
+el.innerHTML=`<p><small>Crea carteles y vídeos con la marca del negocio. La app no publica nada: tú descargas y subes. Las imágenes ilustrativas llevan la etiqueta «Imagen ilustrativa»; para mostrar el local real usa fotos autorizadas.</small></p>
+<div class="row"><label>Nuevo cartel<br><select id="pn_c">${opts(FMT_C)}</select></label><button onclick="pubNuevo('cartel')">Crear cartel</button><label>Nuevo vídeo<br><select id="pn_v">${opts(FMT_V)}</select></label><button onclick="pubNuevo('video')">Crear vídeo</button></div>
+${l.length?l.map(x=>`<div>• <b>${x.tipo==="video"?"Vídeo":"Cartel"}</b> ${esc(x.nombre)} <small>(${esc(FMT_C[x.formato]||x.formato)})</small> <a href="#" onclick="pubAbrir(${x.id});return false">abrir</a> <a href="#" onclick="pubDup(${x.id});return false">duplicar</a> <a href="#" onclick="pubDel(${x.id});return false">borrar</a></div>`).join(""):"<small>Todavía no hay ninguno.</small>"}`}
+async function pubNuevo(t){const r=await api("POST",`/api/businesses/${cur}/creatividades`,{tipo:t,formato:$(t==="video"?"#pn_v":"#pn_c").value});if(!r.ok){alert(r.data.error);return}await pub();pubAbrir(r.data.id)}
+async function pubDup(id){await api("POST",`/api/creatividades/${id}/duplicar`);pub()}
+async function pubDel(id){if(confirm("¿Borrar esto?")){await api("DELETE",`/api/creatividades/${id}?confirm=1`);$("#pubEd").innerHTML="";pub()}}
+async function pubAbrir(id){const r=await api("GET","/api/creatividades/"+id);if(!r.ok){alert(r.data.error);return}PUB.cur=r.data;(r.data.tipo==="video"?videoEditor:cartelEditor)(r.data);const e=$("#pubEd");if(e&&e.scrollIntoView)e.scrollIntoView()}
+function cartelEditor(r){const d=r.data;$("#pubEd").innerHTML=`<div class="card"><h4>${esc(r.nombre)}</h4>${d.aviso?`<div class="warn">${esc(d.aviso)}</div>`:""}<div class="two"><div>
+<div class="row"><label>Nombre<br><input id="pc_nombre" value="${esc(r.nombre)}"></label><label>Formato<br><select id="pc_formato">${opts(r.formatos,d.formato)}</select></label><label>Estilo<br><select id="pc_estilo"><option value="foto" ${d.estilo==="foto"?"selected":""}>Con imagen</option><option value="color" ${d.estilo==="color"?"selected":""}>Solo color de marca</option></select></label></div>
+<label>Titular<br><input id="pc_tit" size="44" value="${esc(d.titular)}"></label><label>Subtítulo<br><input id="pc_sub" size="44" value="${esc(d.subtitulo)}"></label><p><button class="s" onclick="pcIdeas()">Ver ideas de titulares y subtítulos</button></p><div id="pc_ideas"></div>
+<label>Puntos (uno por línea, máx. 4)<br><textarea id="pc_pts" rows="3">${esc(d.puntos.join("\n"))}</textarea></label>
+<div class="row"><label>Botón<br><input id="pc_cta" value="${esc(d.cta)}"></label><label>Contacto<br><input id="pc_con" size="30" value="${esc(d.contacto)}"></label></div>
+<label>Imagen<br><select id="pc_img"><option value="">(ninguna)</option>${r.imagenes.map(m=>`<option ${m===d.imagen?"selected":""}>${esc(m)}</option>`).join("")}</select></label>
+<div class="row"><label>Nombre de la marca<br><input id="pc_mn" value="${esc(d.marca.nombre)}"></label><label>Color<br><input type="color" id="pc_col" value="${d.marca.color}"></label><label>Color del texto<br><input type="color" id="pc_tcol" value="${d.marca.texto_color}"></label></div>
+<p><button onclick="cartelGuardar(${r.id})">Aplicar cambios</button> <a class="btn s" href="/api/creatividades/${r.id}/svg?descarga=1">Descargar SVG</a> <button class="s" onclick="pubPng(${r.id})">Descargar PNG</button></p></div>
+<div><img id="pubimg" src="/api/creatividades/${r.id}/svg?t=${Date.now()}" style="max-width:100%;border:1px solid #ccc;border-radius:8px" alt="Vista previa del cartel"></div></div></div>`}
+function pcFill(id,t){document.getElementById(id).value=t}
+async function pcIdeas(){const s=(await api("GET",`/api/businesses/${PUB.cur.business_id}/sugerencias-cartel`)).data;$("#pc_ideas").innerHTML=`<small>${s.ia?"Con IA (validadas, sin ofertas inventadas) y plantillas":"Plantillas"}. Pulsa para usar:</small><br>`+s.titulares.map(t=>`<button class="s" onclick="pcFill('pc_tit',this.textContent)">${esc(t)}</button>`).join(" ")+"<br>"+s.subtitulos.map(t=>`<button class="s" onclick="pcFill('pc_sub',this.textContent)">${esc(t)}</button>`).join(" ")+(s.motivo?`<br><small>${esc(s.motivo)}</small>`:"")}
+function cartelCambios(){return{nombre:$("#pc_nombre").value,formato:$("#pc_formato").value,estilo:$("#pc_estilo").value,titular:$("#pc_tit").value,subtitulo:$("#pc_sub").value,puntos:$("#pc_pts").value.split("\n"),cta:$("#pc_cta").value,contacto:$("#pc_con").value,imagen:$("#pc_img").value,marca:{nombre:$("#pc_mn").value,color:$("#pc_col").value,texto_color:$("#pc_tcol").value}}}
+async function cartelGuardar(id){const r=await api("PATCH","/api/creatividades/"+id,{cambios:cartelCambios()});if(!r.ok){alert(r.data.error);return}pub();pubAbrir(id)}
+function descargar(blob,nombre){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function pubPng(id){const svg=await(await fetch(`/api/creatividades/${id}/svg`)).text(),m=svg.match(/viewBox="0 0 (\d+) (\d+)"/),W=+m[1],H=+m[2];
+ const img=new Image();await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error("No se pudo dibujar el cartel"));img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}).catch(e=>alert(e.message));
+ const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(img,0,0,W,H);c.toBlob(b=>b?descargar(b,`cartel-${id}.png`):alert("Tu navegador no pudo crear el PNG: descarga el SVG."),"image/png")}
+function escenaHtml(e,i,imgs){return `<div class="card esc"><b>Escena ${i+1}</b><div class="row"><label>Título<br><input class="e_t" value="${esc(e.titulo)}"></label><label>Texto<br><input class="e_x" value="${esc(e.texto)}" size="34"></label><label>Imagen<br><select class="e_i"><option value="">(color de marca)</option>${imgs.map(m=>`<option ${m===e.imagen?"selected":""}>${esc(m)}</option>`).join("")}</select></label><label>Segundos<br><input class="e_d" type="number" min="2" max="8" step="0.5" value="${e.duracion}" style="width:70px"></label><label>Efecto<br><select class="e_e">${["zoom","fade","none"].map(x=>`<option ${x===e.efecto?"selected":""}>${x}</option>`).join("")}</select></label><label><input type="checkbox" class="e_c" ${e.cta?"checked":""}> Botón de reserva</label><button class="s" onclick="vMover(${i},-1)">↑</button><button class="s" onclick="vMover(${i},1)">↓</button><button class="s" onclick="vQuitar(${i})">Quitar</button></div></div>`}
+function videoEditor(r){const p=r.data;$("#pubEd").innerHTML=`<div class="card"><h4>${esc(r.nombre)}</h4>${p.aviso?`<div class="warn">${esc(p.aviso)}</div>`:""}<div class="row"><label>Nombre<br><input id="pv_nombre" value="${esc(r.nombre)}"></label><label>Formato<br><select id="pv_f">${opts(r.formatos,p.formato)}</select></label><label>Color<br><input type="color" id="pv_col" value="${p.marca.color}"></label><label>Color del texto<br><input type="color" id="pv_tcol" value="${p.marca.texto_color}"></label><label>Contacto (escena final)<br><input id="pv_con" size="30" value="${esc(p.contacto)}"></label></div>
+<div id="pv_esc">${p.escenas.map((e,i)=>escenaHtml(e,i,r.imagenes)).join("")}</div><button class="s" onclick="vAdd()">Añadir escena</button> <button onclick="videoGuardar(${r.id})">Aplicar cambios</button>
+<h4>Vista previa y grabación</h4><canvas id="vcv" width="270" height="480" style="max-width:260px;border:1px solid #ccc;border-radius:8px;display:block"></canvas><p><button class="s" onclick="videoPlay(${r.id},false)">Vista previa</button> <button onclick="videoPlay(${r.id},true)">Grabar y descargar</button> <span id="vst"></span></p>
+<small>Dura ${r.info.total} s y no lleva música (añádela con licencia en la app de cada red). Mientras se graba no cambies de pestaña ni minimices el navegador. Sale en MP4 o WebM según tu navegador. Aplica los cambios antes de verlo.</small></div>`}
+function vLeer(){return[...document.querySelectorAll("#pv_esc .esc")].map(d=>({titulo:d.querySelector(".e_t").value,texto:d.querySelector(".e_x").value,imagen:d.querySelector(".e_i").value,duracion:parseFloat(d.querySelector(".e_d").value)||3,efecto:d.querySelector(".e_e").value,cta:d.querySelector(".e_c").checked}))}
+function vRender(l){$("#pv_esc").innerHTML=l.map((e,i)=>escenaHtml(e,i,PUB.cur.imagenes)).join("")}
+function vAdd(){const l=vLeer();l.push({titulo:"Nueva escena",texto:"",imagen:"",duracion:3,efecto:"fade",cta:false});vRender(l)}
+function vMover(i,d){const l=vLeer(),j=i+d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];vRender(l)}
+function vQuitar(i){const l=vLeer();l.splice(i,1);vRender(l)}
+async function videoGuardar(id){const r=await api("PATCH","/api/creatividades/"+id,{cambios:{nombre:$("#pv_nombre").value,formato:$("#pv_f").value,contacto:$("#pv_con").value,marca:{color:$("#pv_col").value,texto_color:$("#pv_tcol").value},escenas:vLeer()}});if(!r.ok){alert(r.data.error);return}pub();pubAbrir(id)}
+function dibujar(ctx,img,z,a,W,H){ctx.globalAlpha=a;const w=W*z,h=H*z;ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);ctx.globalAlpha=1}
+function pintarVideo(ctx,imgs,es,t,W,H){ctx.globalAlpha=1;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);let ini=0;
+ for(let i=0;i<es.length;i++){const d=es[i].duracion*1000;if(t<ini+d||i===es.length-1){const lt=Math.min(t-ini,d),p=lt/d,F=450;
+  if(i>0&&lt<F)dibujar(ctx,imgs[i-1],es[i-1].efecto==="zoom"?1.06:1,1,W,H);
+  dibujar(ctx,imgs[i],es[i].efecto==="zoom"?1+0.06*p:1,(lt<F&&(i>0||es[i].efecto==="fade"))?lt/F:1,W,H);return}ini+=d}}
+async function videoPlay(id,grabar){const d=(await api("GET","/api/creatividades/"+id)).data,inf=d.info,st=$("#vst");
+ let imgs;try{imgs=await Promise.all(inf.escenas.map(e=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error("No se pudo cargar una escena"));i.src=e.url+"?t="+Date.now()})))}catch(e){alert(e.message);return}
+ const sc=Math.min(1,720/inf.ancho),W=Math.round(inf.ancho*sc),H=Math.round(inf.alto*sc),vis=$("#vcv");vis.width=W;vis.height=H;const cv=grabar?document.createElement("canvas"):vis;cv.width=W;cv.height=H;const ctx=cv.getContext("2d"),total=inf.escenas.reduce((a,e)=>a+e.duracion,0)*1000;
+ let rec=null,chunks=[],mime="";
+ if(grabar){if(typeof MediaRecorder==="undefined"){alert("Tu navegador no puede grabar vídeo. Prueba con Chrome, Edge o Firefox.");return}
+  mime=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));if(!mime){alert("Tu navegador no admite ningún formato de grabación.");return}
+  rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:4000000});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const ext=mime.startsWith("video/mp4")?"mp4":"webm";descargar(new Blob(chunks,{type:mime.split(";")[0]}),`video-${id}.${ext}`);st.textContent="Vídeo descargado (."+ext+")."};rec.start(250)}
+ const t0=performance.now();
+ await new Promise(fin=>{(function loop(){const t=performance.now()-t0;pintarVideo(ctx,imgs,inf.escenas,Math.min(t,total-1),W,H);if(grabar)vis.getContext("2d").drawImage(cv,0,0);st.textContent=(grabar?"Grabando… ":"Reproduciendo… ")+Math.round(t/1000)+" / "+Math.round(total/1000)+" s";if(t>=total)fin();else requestAnimationFrame(loop)})()});
+ if(rec)rec.stop();else st.textContent="Fin de la vista previa."}
+
+/* ---------- Mapa ---------- */
+const TS=256,mx=(lo,z)=>(lo+180)/360*2**z*TS,my=(la,z)=>{const a=Math.max(-85,Math.min(85,la))*Math.PI/180;return(1-Math.log(Math.tan(a)+1/Math.cos(a))/Math.PI)/2*2**z*TS};
+const lonOf=(x,z)=>x/(2**z*TS)*360-180,latOf=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/(2**z*TS))))*180/Math.PI;
+class Mapa{
+ constructor(el,items,click,v,marcar){
+  Object.assign(this,{el,items,click,v,marcar,tiles:new Map(),frame:null});
+  const mk=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;el.appendChild(e);return e};
+  this.base=mk("div","map-base");this.area=mk("div","map-area");this.area.hidden=true;
+  this.pins=mk("div","map-pins");this.punto=mk("div","map-punto");this.punto.hidden=true;
+  this.aviso=mk("span","map-aviso");this.aviso.hidden=true;this.aviso.textContent="No se ha podido cargar el fondo. Los puntos y la lista siguen disponibles.";
+  const attr=mk("a","attr");attr.href="https://www.openstreetmap.org/copyright";attr.target="_blank";attr.rel="noopener noreferrer";attr.textContent="© OpenStreetMap";
+  el.addEventListener("wheel",e=>{e.preventDefault();if(!e.deltaY||Date.now()-(this.t||0)<115)return;this.t=Date.now();this.zoom(e.deltaY<0?1:-1,e)},{passive:false});
+  el.addEventListener("pointerdown",e=>{
+   if(e.button!==0||this.drag||e.target.closest(".attr"))return;
+   const hit=e.target.closest(".mk");
+   this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,hit:hit?this.items[+hit.dataset.k]:null};
+   el.setPointerCapture?.(e.pointerId);
+  });
+  el.addEventListener("pointermove",e=>{
+   const d=this.drag;if(!d||d.id!==e.pointerId)return;
+   const dx=e.clientX-d.x,dy=e.clientY-d.y;
+   if(!d.moved&&Math.hypot(dx,dy)<5)return;
+   d.moved=true;d.x=e.clientX;d.y=e.clientY;el.classList.add("dragging");this.pan(dx,dy);
+  });
+  const terminar=(e,cancel)=>{const d=this.drag;if(!d||d.id!==e.pointerId)return;
+   this.drag=null;el.classList.remove("dragging");
+   if(cancel||d.moved)return;
+   if(this.modoPunto){const r=el.getBoundingClientRect();const [x,y]=this.center();const [w,h]=[el.clientWidth,el.clientHeight];
+    const px=e.clientX-r.left-el.clientLeft,py=e.clientY-r.top-el.clientTop;
+    if(px>=0&&py>=0&&px<w&&py<h)this.marcar(latOf(y-h/2+py,this.v.z),lonOf(x-w/2+px,this.v.z));
+   }else if(d.hit)this.click(d.hit);
+  };
+  el.addEventListener("pointerup",e=>terminar(e,false));el.addEventListener("pointercancel",e=>terminar(e,true));
+  el.addEventListener("lostpointercapture",e=>terminar(e,true));
+  el.addEventListener("keydown",e=>{
+   if(e.target!==el)return;
+   const d={ArrowLeft:[48,0],ArrowRight:[-48,0],ArrowUp:[0,48],ArrowDown:[0,-48]}[e.key];
+   if(d){e.preventDefault();this.pan(...d)}
+   if(this.modoPunto&&e.key==="Enter"){e.preventDefault();this.marcar(this.v.lat,this.v.lon)}
+  });
+  if(typeof ResizeObserver!=="undefined"){this.ro=new ResizeObserver(()=>this.requestDraw());this.ro.observe(el)}
+  this.draw();
+ }
+ destroy(){if(this.ro)this.ro.disconnect();if(this.frame!==null&&typeof cancelAnimationFrame!=="undefined")cancelAnimationFrame(this.frame)}
+ center(){return[mx(this.v.lon,this.v.z),my(this.v.lat,this.v.z)]}
+ set(cx,cy,z){this.v.z=z;this.v.lon=Math.max(-179.9,Math.min(179.9,lonOf(cx,z)));this.v.lat=Math.max(-85,Math.min(85,latOf(cy,z)));this.requestDraw()}
+ pan(dx,dy){const[cx,cy]=this.center();this.set(cx-dx,cy-dy,this.v.z)}
+ requestDraw(){if(this.frame!==null)return;this.frame=requestAnimationFrame(()=>{this.frame=null;this.draw()})}
+ zoom(d,e){const r=this.el.getBoundingClientRect(),px=e.clientX-r.left-this.el.clientLeft,py=e.clientY-r.top-this.el.clientTop,[cx,cy]=this.center(),z=this.v.z,z2=Math.max(5,Math.min(19,z+d));if(z2===z)return;
+  const w=this.el.clientWidth,h=this.el.clientHeight,lo=lonOf(cx-w/2+px,z),la=latOf(cy-h/2+py,z);this.set(mx(lo,z2)-px+w/2,my(la,z2)-py+h/2,z2)}
+ fit(){const p=this.items.filter(i=>i.lat&&i.lon);if(!p.length)return;const w=Math.max(40,this.el.clientWidth-80),h=Math.max(40,this.el.clientHeight-80);
+  const a=Math.min(...p.map(i=>i.lat)),b=Math.max(...p.map(i=>i.lat)),c=Math.min(...p.map(i=>i.lon)),d=Math.max(...p.map(i=>i.lon));let z=17;
+  while(z>5&&(mx(d,z)-mx(c,z)>w||my(a,z)-my(b,z)>h))z--;this.set((mx(c,z)+mx(d,z))/2,(my(a,z)+my(b,z))/2,z)}
+ draw(){
+  const w=this.el.clientWidth,h=this.el.clientHeight;if(!w||!h)return;
+  const z=this.v.z,[cx,cy]=this.center(),L=cx-w/2,T=cy-h/2,n=2**z,keys=new Set();
+  for(let x=Math.floor(L/TS);x<=Math.floor((L+w-1)/TS);x++)for(let y=Math.floor(T/TS);y<=Math.floor((T+h-1)/TS);y++){
+   if(y<0||y>=n)continue;const key=`${z}/${x}/${y}`;keys.add(key);
+   let im=this.tiles.get(key);
+   if(!im){
+    im=document.createElement("img");im.draggable=false;im.alt="";im.dataset.tile=key;im.style.visibility="hidden";
+    im.onload=()=>{im.dataset.ready="1";im.style.visibility="visible";this.tileAviso()};
+    im.onerror=()=>{im.dataset.failed="1";this.tileAviso()};
+    this.tiles.set(key,im);this.base.appendChild(im);
+    im.src=`https://tile.openstreetmap.org/${z}/${((x%n)+n)%n}/${y}.png`;
+   }
+   im.style.transform=`translate3d(${Math.round(x*TS-L)}px,${Math.round(y*TS-T)}px,0)`;
+  }
+  for(const [key,im] of this.tiles)if(!keys.has(key)){im.remove();this.tiles.delete(key)}
+  this.tileAviso();
+  this.pins.innerHTML=this.items.map((i,k)=>{
+   if(!i.lat||!i.lon)return "";const x=mx(i.lon,z)-L,y=my(i.lat,z)-T;
+   if(x< -10||x>w+10||y< -10||y>h+10)return "";
+   return `<button class="mk op-${nivelOp(i)} ${i.guardado?"sv":""}" data-k="${k}" title="${esc(i.name)} · ${OPORT[nivelOp(i)]}" aria-label="${esc(i.name)} · ${OPORT[nivelOp(i)]}" style="left:${x}px;top:${y}px"></button>`;
+  }).join("");
+  this.pins.querySelectorAll(".mk").forEach(b=>b.onclick=e=>{if(e.detail===0&&!this.modoPunto)this.click(this.items[+b.dataset.k])});
+  this.area.hidden=this.punto.hidden=!this.seleccion;
+  if(this.seleccion){const {lat,lon,radio}=this.seleccion,x=mx(lon,z)-L,y=my(lat,z)-T;
+   const mpp=40075016.68557849*Math.cos(lat*Math.PI/180)/(TS*2**z),diam=2*radio/mpp;
+   this.area.style.left=this.punto.style.left=x+"px";this.area.style.top=this.punto.style.top=y+"px";
+   this.area.style.width=this.area.style.height=diam+"px";
+  }
+ }
+ tileAviso(){const a=[...this.tiles.values()];this.aviso.hidden=!a.length||a.some(i=>i.dataset.ready)||!a.every(i=>i.dataset.failed)}
+}
+
+/* ---------- Radar ---------- */
+const CAND_TIPO={web:"Posible web propia",reservas:"Plataforma de reservas",social:"Red social",directorio:"Directorio"};
+const CAND_DIR={direccion_exacta:"La dirección coincide según la fuente",conflicto_direccion:"Otra dirección o número",sin_direccion:"Dirección sin comprobar"};
+function webCandidataLista(d){
+ const c=d.candidatas||[],manual=linkCreativo(d.buscar_manual);
+ return `<p><small>${esc(d.aviso||"Son enlaces candidatos, no una confirmación.")}</small></p>${c.map((x,i)=>{
+  const href=linkCreativo(x.url);if(!href)return "";
+  return `<div class="it"><b><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(x.titulo||x.url)}</a></b><br>
+  <small>${esc(CAND_TIPO[x.tipo]||"Otro enlace")} · ${esc(CAND_DIR[x.coincidencia]||"Sin comprobar")} · ${esc(x.fuente||"")}</small>
+  <p>${esc(x.motivo||"")}</p>${x.coincidencia!=="conflicto_direccion"&&["web","reservas"].includes(x.tipo)?`<button class="s cand-usar" data-ci="${i}">Llevar a Completar ficha</button>`:""}</div>`
+ }).join("")}${manual?`<p><a href="${esc(manual)}" target="_blank" rel="noopener noreferrer">Abrir búsqueda manual</a></p>`:""}`;
+}
+async function buscarWebFicha(bid,r,resultado){
+ const url="/api/radar/web-candidatas";
+ mostrar("Buscar web y reservas",'<p id="cand_result" role="status">Buscando posibles coincidencias…</p>');
+ const el=$("#cand_result");
+ try{
+  const z=resultado?{ok:true,data:resultado}:await api("POST",url,{nombre:r.name,direccion:r.address});
+  if(!el.isConnected||!$("#dlg").open)return;
+  if(!z.ok){el.textContent=z.data.error||"No se pudo completar la búsqueda.";return}
+  el.innerHTML=webCandidataLista(z.data);
+  el.querySelectorAll(".cand-usar").forEach(b=>b.onclick=()=>{
+   const c=z.data.candidatas[Number(b.dataset.ci)];
+   if(!c||!["web","reservas"].includes(c.tipo)||c.coincidencia==="conflicto_direccion")return;
+   $("#dlg").close();abrirCompletar(bid,r,c)
+  });
+ }catch{if(el.isConnected)el.textContent="No se pudo completar la búsqueda."}
+}
+async function configurarRadarWeb(){
+ const el=$("#r_web_cfg");if(!el)return;let r;
+ try{r=await api("GET","/api/radar/web-candidatas/config")}catch{el.textContent="No se pudo comprobar el buscador.";return}
+ if(!el.isConnected||!r.ok)return;const d=r.data;
+ el.innerHTML=`<div class="card"><h3>Búsqueda de webs candidatas</h3><p>El Radar cruza las fichas del archivo importado. Para buscar también en Internet, puedes conectar <a href="https://docs.searxng.org/dev/search_api.html" target="_blank" rel="noopener noreferrer">SearXNG</a> en tu PC con salida JSON. No necesita una IA ni una clave de pago.</p>
+ <p><small>Al pulsar Buscar o iniciar un lote con esta opción, solo se consulta el nombre comercial y la dirección que estás revisando. Ningún enlace se guarda como verificado.</small></p>
+ <label>Puerto local de SearXNG (vacío para usar solo las fuentes locales)<br><input id="r_web_puerto" type="number" min="1024" max="65535" value="${esc(d.puerto||"")}"></label>
+ <button id="r_web_guardar" class="s">Guardar buscador</button><p id="r_web_estado" role="status">${esc(d.mensaje||"")}</p></div>`;
+ $("#r_web_guardar").onclick=async()=>{const v=$("#r_web_puerto").value;try{
+ const z=await api("PUT","/api/radar/web-candidatas/config",{puerto:v?Number(v):null});
+ if(el.isConnected)$("#r_web_estado").textContent=z.ok?z.data.mensaje:z.data.error;
+ }catch{if(el.isConnected)$("#r_web_estado").textContent="No se pudo guardar."}};
+}
+
+const RL={seleccion:new Map(),job:{},timer:null,refresh:false,buscar:true};
+const RL_EST={en_curso:"Revisando",pausando:"Pausando al terminar la ficha actual",pausado:"Pausado",terminado:"Terminado",cerrado:"Cerrado"};
+function seleccionarRadar(i,marcado){
+ const r=RD.vis[i];if(!r?.osm_ref)return;
+ if(marcado&&RL.seleccion.size>=20){radarLista();return}
+ if(marcado)RL.seleccion.set(r.osm_ref,r);else RL.seleccion.delete(r.osm_ref);
+ loteRender()
+}
+function seleccionar20(){
+ for(const r of visibles()){
+  if(RL.seleccion.size>=20)break;
+  if(r.osm_ref)RL.seleccion.set(r.osm_ref,r);
+ }
+ radarLista()
+}
+function loteRender(){
+ const el=$("#r_lote");if(!el)return;const j=RL.job||{},activo=["en_curso","pausando","pausado"].includes(j.estado);
+ el.innerHTML=`<details id="r_lote_det" ${activo||RL.seleccion.size||el.querySelector?.("details")?.open?"open":""}>
+ <summary>Revisión de una zona ${j.total? "· "+esc(RL_EST[j.estado]||""):""}</summary>
+ <p><small>Selecciona hasta 20 resultados. Consulta webs propias y, si lo activas, busca enlaces candidatos cuando faltan. La búsqueda no verifica ni cambia el color por sí sola. Nada se añade al CRM.</small></p>
+ <div class="row"><button id="rl_sel" class="s" ${!visibles().length?"disabled":""}>Seleccionar hasta 20 visibles</button>
+ <button id="rl_lim" class="s" ${!RL.seleccion.size?"disabled":""}>Vaciar selección</button>
+ <button id="rl_run" ${activo||RD.revisando||!RL.seleccion.size?"disabled":""}>Revisar selección (${RL.seleccion.size})</button></div>
+ <p><label><input id="rl_web" type="checkbox" ${RL.buscar?"checked":""}> Buscar candidatos si no consta web (Internet solo si configuraste SearXNG)</label></p>
+ ${j.total?`<p><b>${esc(RL_EST[j.estado]||"")}:</b> ${j.procesados} de ${j.total} procesados.</p>
+ <progress max="${j.total}" value="${j.procesados}" aria-label="Progreso de revisión"></progress>
+ <div class="row">${j.estado==="en_curso"?'<button class="s" id="rl_pausa">Pausar</button>':""}
+ ${j.estado==="pausado"?'<button class="s" id="rl_reanuda">Reanudar</button>':""}
+ ${["terminado","pausado"].includes(j.estado)?'<button class="s" id="rl_cierra">Cerrar lote</button>':""}</div>
+ <ul>${(j.items||[]).map((r,i)=>`<li><b>${esc(r.nombre)}:</b> ${esc(r.motivo)} ${r.busqueda_web?`<button class="s rl_web_ver" data-ri="${i}">Ver búsqueda</button>`:""}</li>`).join("")}</ul>`:""}
+ <p id="rl_msg" role="status"></p></details>`;
+ $("#rl_web").onchange=()=>{RL.buscar=$("#rl_web").checked};
+ el.querySelectorAll?.(".rl_web_ver").forEach(b=>b.onclick=()=>{const it=j.items[Number(b.dataset.ri)];if(!it?.busqueda_web)return;
+ const r=(RD.res?.resultados||[]).find(x=>x.osm_ref===it.ref)||RL.seleccion.get(it.ref);
+ if(r)buscarWebFicha(r.guardado||null,r,it.busqueda_web);
+ else mostrar("Webs candidatas",webCandidataLista(it.busqueda_web).replaceAll(/<button[^>]*class="s cand-usar".*?<\/button>/g,""));
+ });
+ $("#rl_sel").onclick=seleccionar20;$("#rl_lim").onclick=()=>{RL.seleccion.clear();radarLista()};$("#rl_run").onclick=iniciarLote;
+ for(const [id,a] of [["rl_pausa","pausar"],["rl_reanuda","reanudar"],["rl_cierra","cerrar"]]){
+  const b=el.querySelector("#"+id);if(b)b.onclick=()=>mandarLote(a);
+ }
+}
+function loteMsg(t){const e=$("#rl_msg");if(e)e.textContent=t}
+async function actualizarLote(){
+ if(view!=="radar"||RL.refresh)return;RL.refresh=true;
+ try{
+  const z=await api("GET","/api/radar/revisiones");if(!z.ok)return;
+  const prev=RL.job;RL.job=z.data;const diff=z.data.id!==prev.id||z.data.procesados!==prev.procesados||z.data.estado!==prev.estado;
+  if(view!=="radar")return;
+  if(diff){
+   const res=RD.res;await recargarPrioridades(res);
+   if(view==="radar"&&RD.res===res&&$("#map"))radarLista();
+  }
+ }catch{}finally{RL.refresh=false;planearLote()}
+}
+function planearLote(){
+ clearTimeout(RL.timer);if(view==="radar"&&["en_curso","pausando"].includes(RL.job.estado))RL.timer=setTimeout(actualizarLote,1100);
+}
+async function iniciarLote(){
+ const items=[...RL.seleccion.values()].map(r=>({ref:r.osm_ref,nombre:r.name,direccion:r.address,url:r.web_url,
+ ya_comprobada:!r.oportunidad?.puede_revisar&&!!r.oportunidad?.fecha}));
+ try{
+  const b=$("#rl_run");if(b)b.disabled=true;
+  const z=await api("POST","/api/radar/revisiones",{items,buscar_pendientes:RL.buscar});
+  if(!z.ok){loteRender();loteMsg(z.data.error);return}
+  RL.job=z.data;if(view==="radar"){loteRender();actualizarRevision();planearLote()}
+ }catch{loteRender();loteMsg("No se pudo iniciar el lote.")}
+}
+async function mandarLote(a){
+ try{
+  const z=await api("POST","/api/radar/revisiones/"+a);
+  if(!z.ok){loteMsg(z.data.error);return}
+  RL.job=z.data;if(view==="radar"){loteRender();actualizarRevision();planearLote()}
+ }catch{loteMsg("No se pudo cambiar el estado del lote.")}
+}
+
+const OPORT={alta:"Prioridad alta",media:"Prioridad media",baja:"Prioridad baja",pendiente:"Sin revisar"};
+const OP_RANGO={alta:0,media:1,baja:2,pendiente:3};
+const nivelOp=r=>Object.hasOwn(OPORT,r?.oportunidad?.nivel)?r.oportunidad.nivel:"pendiente";
+const chipOp=r=>`<span class="chip op-chip op-${nivelOp(r)}">${OPORT[nivelOp(r)]}</span>`;
+function opDetalle(r){const o=r?.oportunidad||{};return `<div class="op-detalle">${chipOp(r)} ${o.recomendacion?.texto?`<p><b>Qué ofrecer:</b> ${esc(o.recomendacion.texto)}</p>`:""} ${(o.motivos||[]).concat(o.detalles||[]).map(t=>`<div><small>${esc(t)}</small></div>`).join("")}${o.fecha?`<small>Revisión: ${esc(o.fecha)}${o.fuente?` · <a target="_blank" rel="noopener noreferrer" href="${esc(o.fuente)}">Fuente</a>`:""}</small>`:""}</div>`}
+async function recargarPrioridades(res=RD.res){
+ if(!res?.resultados?.length)return;
+ const items=res.resultados.map(r=>({osm_ref:r.osm_ref,web_url:r.web_url,guardado:r.guardado}));
+ try{
+  for(let i=0;i<items.length;i+=1000){
+   const z=await api("POST","/api/radar/clasificar",{items:items.slice(i,i+1000)});
+   if(!z.ok)continue;
+   for(let j=0;j<z.data.resultados.length;j++)res.resultados[i+j].oportunidad=z.data.resultados[j].oportunidad;
+  }
+ }catch(e){ /* Mantener la clasificación anterior si el servidor no responde. */ }
+}
+async function revisarWebsRadar(){
+ const res=RD.res,btn=$("#r_revision"),msg=$("#r_revision_msg");
+ if(!btn||RD.revisando||RD.cargando||["en_curso","pausando"].includes(RL.job.estado))return;
+ const items=visibles().filter(r=>r.oportunidad?.puede_revisar&&r.web_url).slice(0,5).map(r=>({ref:r.osm_ref,url:r.web_url}));
+ if(!items.length)return;
+ RD.revisando=true;btn.disabled=true;msg.textContent="Revisando las webs públicas…";
+ try {
+  const z=await api("POST","/api/radar/revisar-oportunidades",{items});
+  if(!z.ok){msg.textContent=z.data.error||"No se pudo completar la revisión.";return}
+  await recargarPrioridades(res);
+  if(view!=="radar"||RD.res!==res)return;
+  radarLista();
+  const ok=z.data.resultados.filter(x=>x.estado==="revisada"||x.estado==="ya_revisada").length;
+  msg.textContent=`${ok} de ${items.length} revisadas. Si una web no responde, no se marca como ausente.`;
+ }catch(e){if(msg.isConnected)msg.textContent="No se pudo completar la revisión."}
+ finally{RD.revisando=false;if(view==="radar"&&RD.res===res&&$("#r_revision")){actualizarRevision();loteRender()}}
+}
+function actualizarRevision(){
+ const b=$("#r_revision");if(!b)return;
+ const n=visibles().filter(r=>r.oportunidad?.puede_revisar&&r.web_url).slice(0,5).length;
+ b.disabled=RD.revisando||RD.cargando||["en_curso","pausando"].includes(RL.job.estado)||!n;b.textContent=n===1?"Revisar 1 web":n?`Revisar ${n} webs`:"Revisar webs visibles";
+}
+
+const GUARDADO=["zona","act","fuentes","extra","sinWeb","conTel","sinNombre","orden","texto","radio","prioridad"];
+let filtrosRadar={};try{filtrosRadar=JSON.parse(localStorage.getItem("radar")||"{}")||{}}catch{}
+const RD=Object.assign({zona:"",act:"Peluquería",extra:{},sinWeb:false,conTel:false,sinNombre:false,orden:"",texto:"",radio:500,prioridad:""},filtrosRadar,
+ {fuentes:{osm:filtrosRadar.fuentes?.osm??true,overture:filtrosRadar.fuentes?.overture??true},muni:"Barcelona",centro:null,marcando:false,
+ res:null,sel:null,err:"",cargando:false,revisando:false,view:{lat:41.3874,lon:2.1686,z:12},acts:null,barrios:null,custom:[],estado:null,fitted:false,autoBuscar:false});
+const saveRD=()=>localStorage.setItem("radar",JSON.stringify(Object.fromEntries(GUARDADO.map(k=>[k,RD[k]]))));
+const metros=n=>n>=1000?`${(n/1000).toLocaleString("es-ES",{maximumFractionDigits:2})} km`:`${n} m`;
+async function radar(){if(!RD.acts){RD.acts=(await api("GET","/api/radar/options")).data;RD.barrios=(await api("GET","/api/barrios")).data}RD.custom=(await api("GET","/api/fuentes")).data.fuentes;RD.estado=(await api("GET","/api/radar/fuentes")).data;if(view!=="radar")return;radarDraw();if(RD.res)recargarPrioridades().then(()=>{if(view==="radar"&&$("#map"))radarLista()});actualizarLote();if(RD.autoBuscar){RD.autoBuscar=false;radarBuscar()}}
+function visibles(){if(RD.res?.paginacion)return RD.res.resultados;const f=RD.texto.toLowerCase();let l=(RD.res?RD.res.resultados:[]).filter(r=>(RD.sinNombre||!r.sin_nombre)&&(!RD.sinWeb||r.web_status!=="encontrada")&&(!RD.conTel||r.phone)&&(!RD.prioridad||nivelOp(r)===RD.prioridad)&&(r.name+r.address+r.phone).toLowerCase().includes(f));
+ if(RD.orden==="tel")l=[...l].sort((a,b)=>(!!b.phone)-(!!a.phone));if(RD.orden==="nombre")l=[...l].sort((a,b)=>a.name.localeCompare(b.name));if(!RD.orden)l.sort((a,b)=>OP_RANGO[nivelOp(a)]-OP_RANGO[nivelOp(b)]);return l}
+function elegirPunto(lat,lon){
+ if(RD.cargando||!RD.marcando)return;
+ RD.centro={lat,lon};RD.marcando=false;RL.seleccion.clear();RD.res=null;RD.err="";RD.orden="";RD.fitted=true;saveRD();radarDraw();
+}
+function radarControles(){
+ const m=window.MAPA;if(!m)return;
+ m.modoPunto=RD.marcando;m.seleccion=RD.centro?{...RD.centro,radio:RD.radio}:null;
+ m.el.classList.toggle("marcando",RD.marcando);
+ $("#r_punto").textContent=RD.marcando?"Cancelar selección":RD.centro?"Cambiar punto":"Marcar punto en el mapa";
+ $("#r_punto").setAttribute("aria-pressed",String(RD.marcando));
+ $("#r_hint").textContent=RD.marcando?"Haz clic en el mapa para marcar el centro. Arrastrar no lo cambia.":RD.centro?`Punto marcado · ${metros(RD.radio)} de radio`:"Puedes buscar por barrio o marcar un punto.";
+ $("#r_clear").hidden=!RD.centro;
+ $("#rz").disabled=!!RD.centro||RD.cargando;
+ $("#r_buscar").disabled=RD.cargando||RD.marcando;
+ $("#r_buscar").textContent=RD.cargando?"Buscando…":RD.centro?"Buscar alrededor":"Buscar";
+ m.requestDraw();
+}
+const filtrosBusqueda=()=>({texto:RD.texto,sin_web:RD.sinWeb,con_tel:RD.conTel,incluir_sin_nombre:RD.sinNombre,prioridad:RD.prioridad,orden:RD.orden||"prioridad"});
+let radarPausaFiltros,radarPeticionPagina=0;
+function coberturaRadar(res){
+ if(!res?.cobertura)return "";
+ const estado={ok:"Consultada",vacia:"Sin coincidencias",no_disponible:"No disponible",parcial:"Cobertura parcial"};
+ return `<details id="r_cobertura" ${res.parcial?"open":""}><summary>${res.parcial?"Búsqueda parcial · ver fuentes":"Ver cobertura por fuente"}</summary>
+ <p><small>La lista refleja las fuentes consultadas, no todos los negocios que existen en la zona.</small></p>
+ <ul>${res.cobertura.map(f=>`<li><b>${esc(f.nombre)}</b>: ${esc(estado[f.estado]||f.estado)}${Number.isInteger(f.coincidencias)?` · ${f.coincidencias} coincidencias antes de unir fichas`:""}${f.mensaje?` · ${esc(f.mensaje)}`:""}</li>`).join("")}</ul></details>`;
+}
+async function radarPagina(pagina){
+ const current=RD.res;
+ if(view!=="radar"||!current?.paginacion?.busqueda_id||RD.cargando)return;
+ const seq=++radarPeticionPagina,id=current.paginacion.busqueda_id;
+ const busy=$("#r_paginacion");
+ if(busy){busy.setAttribute("aria-busy","true");busy.querySelectorAll("button").forEach(b=>b.disabled=true)}
+ try{
+  const r=await api("POST","/api/radar/search",{busqueda_id:id,pagina,por_pagina:current.paginacion.por_pagina,filtros:filtrosBusqueda()});
+  if(seq!==radarPeticionPagina||RD.res?.paginacion?.busqueda_id!==id||view!=="radar"||!$("#map"))return;
+  if(r.ok){RD.res=r.data;radarLista()}
+  else {if($("#r_pagina_error"))$("#r_pagina_error").textContent=r.data.error||"Vuelve a pulsar Buscar."}
+ }catch{if(seq===radarPeticionPagina&&$("#r_pagina_error"))$("#r_pagina_error").textContent="No se pudo cargar la página. Vuelve a pulsar Buscar."}
+ finally{
+  if(busy?.isConnected&&seq===radarPeticionPagina){busy.removeAttribute("aria-busy");busy.querySelectorAll("button").forEach(b=>{b.disabled=b.dataset.dis==="1"})}
+ }
+}
+function radarFiltrar(){
+ if(!RD.res?.paginacion){radarLista();return}
+ clearTimeout(radarPausaFiltros);
+ ++radarPeticionPagina;
+ radarPausaFiltros=setTimeout(()=>radarPagina(1),180);
+}
+function radarDraw(){
+ window.MAPA?.destroy();
+ $("#main").innerHTML=`<div class="card"><div class="row"><label>Barrio o zona<br><select id="rz"><option value="">Toda Barcelona</option>${RD.barrios.map(g=>`<optgroup label="${esc(g.distrito)}"><option value="Distrito: ${esc(g.distrito)}" ${RD.zona==="Distrito: "+g.distrito?"selected":""}>Todo el distrito ${esc(g.distrito)}</option>${g.barrios.map(b=>`<option ${RD.zona===b?"selected":""}>${esc(b)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+ <label>Actividad<br><select id="ra">${RD.acts.map(a=>`<option ${a===RD.act?"selected":""}>${esc(a)}</option>`).join("")}</select></label>
+ <label>Fuentes<br><span><input type="checkbox" id="fv" ${RD.fuentes.overture&&RD.estado.overture.filas?"checked":""} ${RD.estado.overture.filas?"":"disabled"}> Overture${RD.estado.overture.filas?"":" (importa primero en Oficina → Buscador)"}</span> <span><input type="checkbox" id="fo" ${RD.fuentes.osm?"checked":""}> OpenStreetMap</span> ${RD.custom.map(f=>`<span><input type="checkbox" class="fx" data-id="${f.id}" ${RD.extra[f.id]?"checked":""}> ${esc(f.nombre)}</span>`).join(" ")}</label></div>
+ <div class="row"><button id="r_punto" class="s" aria-pressed="false">Marcar punto en el mapa</button>
+ <label>Radio<br><select id="r_radio">${[250,500,1000,2000,5000].map(n=>`<option value="${n}" ${RD.radio===n?"selected":""}>${metros(n)}</option>`).join("")}</select></label>
+ <button id="r_clear" class="s" hidden>Quitar punto</button><button id="r_buscar">Buscar</button> <button id="r_exacto" class="s">¿No encuentras un negocio?</button></div><p><small id="r_hint" aria-live="polite"></small></p>
+ <div class="row"><label>Filtrar resultados<br><input id="rt" value="${esc(RD.texto)}"></label><label>Ordenar<br><select id="ro"><option value="">${RD.centro?"Prioridad y distancia al punto":"Prioridad primero"}</option><option value="distancia" ${RD.orden==="distancia"?"selected":""}>Solo por distancia / orden de origen</option><option value="tel" ${RD.orden==="tel"?"selected":""}>con teléfono primero</option><option value="nombre" ${RD.orden==="nombre"?"selected":""}>por nombre</option></select></label>
+ <label><input type="checkbox" id="rs" ${RD.sinWeb?"checked":""}> Solo sin web registrada</label><label><input type="checkbox" id="rp" ${RD.conTel?"checked":""}> Solo con teléfono</label><label><input type="checkbox" id="rn" ${RD.sinNombre?"checked":""}> Incluir locales sin nombre</label></div>
+ <div class="op-leyenda">${Object.entries(OPORT).map(([v,t])=>`<small><span class="op-muestra op-${v}"></span>${t}</small>`).join("")}<small>Aro oscuro: guardado en el CRM.</small></div>
+ <div class="row"><label>Mostrar prioridad<br><select id="r_prioridad"><option value="">Todas</option>${Object.entries(OPORT).map(([v,t])=>`<option value="${v}" ${RD.prioridad===v?"selected":""}>${t}</option>`).join("")}</select></label>
+ <button id="r_revision" class="s" disabled>Revisar webs visibles</button><small id="r_revision_msg" role="status">Solo webs propias, no plataformas de reservas.</small></div><div id="r_lote"></div>${RD.err?`<div class="warn err">${esc(RD.err)}</div>`:""}
+ ${RD.res?.ambito?.precision==="oficial"?`<p id="r_ambito"><small>Límite oficial: ${esc(RD.res.ambito.nombre)} · <a target="_blank" rel="noopener noreferrer" href="${esc(RD.res.ambito.url)}">Ajuntament de Barcelona</a></small></p>`:""}
+ ${RD.res?coberturaRadar(RD.res)+RD.res.avisos.map(a=>`<div class="warn">${esc(a)}</div>`).join(""):""}</div>
+ <div class="two radar-grid"><div class="card"><div id="cnt" aria-live="polite"></div><div id="r_paginacion"></div><p id="r_pagina_error" role="status"></p><div id="lista"></div></div><div id="map" tabindex="0" aria-label="Mapa del radar: usa las flechas para moverlo. En el modo marcar punto, pulsa Enter para marcar el centro."></div></div>`;
+ const upd=()=>{RD.zona=$("#rz").value;RD.act=$("#ra").value;RD.fuentes={osm:$("#fo").checked,overture:$("#fv").checked&& !$("#fv").disabled};RD.extra={};document.querySelectorAll(".fx").forEach(x=>{RD.extra[x.dataset.id]=x.checked});RD.texto=$("#rt").value;RD.orden=$("#ro").value;RD.prioridad=$("#r_prioridad").value;RD.sinWeb=$("#rs").checked;RD.conTel=$("#rp").checked;RD.sinNombre=$("#rn").checked;saveRD()};
+ ["rz","ra","fo","fv"].forEach(i=>$("#"+i).onchange=upd);document.querySelectorAll(".fx").forEach(x=>x.onchange=upd);$("#rt").oninput=()=>{upd();radarFiltrar()};
+ ["ro","rs","rp","rn","r_prioridad"].forEach(i=>$("#"+i).onchange=()=>{upd();radarFiltrar()});
+ $("#r_punto").onclick=()=>{if(!RD.cargando){RD.marcando=!RD.marcando;radarControles();if(RD.marcando)$("#map").focus()}};
+ $("#r_clear").onclick=()=>{if(!RD.cargando){RD.centro=null;RD.marcando=false;RL.seleccion.clear();RD.res=null;RD.err="";radarDraw()}};
+ $("#r_radio").onchange=()=>{RD.radio=+$("#r_radio").value;saveRD();if(RD.centro&&!RD.cargando){RD.res=null;RL.seleccion.clear();radarLista()}radarControles()};
+ $("#r_buscar").onclick=radarBuscar;$("#r_revision").onclick=revisarWebsRadar;$("#r_exacto").onclick=abrirBusquedaExacta;
+ $("#r_radio").disabled=$("#r_punto").disabled=$("#r_clear").disabled=RD.cargando;
+ window.MAPA=new Mapa($("#map"),visibles(),radarPick,RD.view,elegirPunto);
+ if(!RD.centro&&RD.res&&RD.res.resultados.length&&!RD.fitted){MAPA.fit();RD.fitted=true}
+ radarControles();radarLista();
+}
+function radarLista(){RD.vis=visibles();actualizarRevision();loteRender();MAPA.items=RD.vis;MAPA.requestDraw();
+ const pg=RD.res?.paginacion, visible=RD.vis.length;
+ const inicio=visible&&pg?(pg.pagina-1)*pg.por_pagina+1:0;
+ $("#cnt").innerHTML=RD.res?`<b>${pg?(visible?`${inicio}–${inicio+visible-1}`:"0"):visible}</b> de ${pg?pg.total:RD.res.resultados.length} negocios${pg&&pg.total!==RD.res.total?` (${RD.res.total} antes de filtrar)`:""} · ${esc(RD.res.zona.slice(0,75))}<br><small>Fuentes con resultados: ${esc(RD.res.fuentes.join(" + ")||"ninguna")}${pg&&pg.paginas>1?" · El mapa muestra esta página":""}</small>`:RD.cargando?"<small>Buscando…</small>":RD.centro?"<small>Pulsa Buscar alrededor para ver los negocios dentro del círculo.</small>":"<small>Elige zona y actividad y pulsa Buscar.</small>";
+ $("#r_pagina_error").textContent="";
+ $("#r_paginacion").innerHTML=pg&&pg.paginas>1?`<div class="row"><button id="r_anterior" class="s" data-dis="${+!pg.tiene_anterior}" ${pg.tiene_anterior?"":"disabled"}>Anterior</button><small>Página ${pg.pagina} de ${pg.paginas}</small><button id="r_siguiente" class="s" data-dis="${+!pg.tiene_siguiente}" ${pg.tiene_siguiente?"":"disabled"}>Siguiente</button></div>`:"";
+ if($("#r_anterior"))$("#r_anterior").onclick=()=>radarPagina(pg.pagina-1);
+ if($("#r_siguiente"))$("#r_siguiente").onclick=()=>radarPagina(pg.pagina+1);
+ $("#lista").innerHTML=RD.vis.map((r,i)=>`<div class="it ${r.guardado?"sv":""}" onclick="radarPick(RD.vis[${i}])"><input type="checkbox" class="r_seleccion" aria-label="Seleccionar ${esc(r.name)}" ${RL.seleccion.has(r.osm_ref)?"checked":""} onclick="event.stopPropagation()" onchange="seleccionarRadar(${i},this.checked)"> <b>${esc(r.name)}</b> ${r.guardado?'<span class="chip hecha">en el CRM</span>':""} ${chipOp(r)} <span class="chip">${esc(r.fuente)}</span>${Number.isFinite(r.distancia_m)?` <span class="chip">${metros(r.distancia_m)}</span>`:""}${(r.tambien_en||[]).map(x=>` <span class="chip">también en ${esc(x)}</span>`).join("")}${r.coincidencia==="nombre"?' <span class="chip">por nombre</span>':""}<br><small>${esc(r.address||"sin dirección")} · ${esc(r.phone||"sin teléfono")} · web: ${esc(r.web_status.replace("_"," "))}</small>${r.oportunidad?.recomendacion?.texto?`<br><small><b>Qué ofrecer:</b> ${esc(r.oportunidad.recomendacion.texto)}</small>`:""}</div>`).join("")
+}
+async function radarBuscar(){
+ if(RD.cargando||RD.marcando)return;
+ const fuentes=[...Object.keys(RD.fuentes).filter(k=>RD.fuentes[k]&&(k!=="overture"||RD.estado.overture.filas)),...Object.keys(RD.extra).filter(k=>RD.extra[k]).map(i=>"f:"+i)];
+ if(!fuentes.length){RD.err="Activa Overture, OpenStreetMap o una fuente propia.";radarDraw();return}
+ clearTimeout(radarPausaFiltros);++radarPeticionPagina;RL.seleccion.clear();
+ RD.cargando=true;RD.err="";RD.res=null;
+ const centro=RD.centro?{...RD.centro,radio:RD.radio}:null;
+ radarDraw();
+ try{
+  const r=await api("POST","/api/radar/search",{zona:centro?"":RD.zona,municipio:"Barcelona",actividad:RD.act,fuentes,centro,pagina:1,por_pagina:100,filtros:filtrosBusqueda()});
+  if(r.ok){RD.res=r.data;RD.sel=null;RD.fitted=!!centro}else RD.err=r.data.error||"Error en la búsqueda";
+ }catch(e){RD.err="No se pudo completar la búsqueda. Vuelve a intentarlo."}
+ finally{RD.cargando=false;if(view==="radar")radarDraw()}
+}
+
+const EX_COINC={exacta:"Misma calle y número · confirma el nombre",posible:"Nombre parecido · confirma la sucursal",conflicto_direccion:"Otra dirección",sin_direccion:"Dirección sin comprobar"};
+function abrirBusquedaExacta(){
+ mostrar("¿No encuentras un negocio?",`<p>Busca en las fichas del CRM y en las categorías de Overture, sin limitar por barrio o actividad. Si tienes una zona elegida, verás si el marcador queda fuera. Añade calle y número para distinguir sucursales.</p>
+ <form id="exac_form"><div class="row"><label>Nombre del negocio<br><input id="exac_nombre" required maxlength="120"></label>
+ <label>Calle y número (opcional)<br><input id="exac_dir" maxlength="180"></label><button id="exac_submit">Buscar negocio</button></div></form>
+ <p><small>La actividad seleccionada (${esc(RD.act)}) solo sirve para explicar si una ficha aparece clasificada de otra manera.</small></p>
+ <div id="exac_result" aria-live="polite"></div>`);
+ const form=$("#exac_form"), out=$("#exac_result"), b=$("#exac_submit");
+ let solicitud=0;
+ form.onsubmit=async ev=>{
+  ev.preventDefault(); if(b.disabled)return;
+  const nombre=$("#exac_nombre").value.trim(),direccion=$("#exac_dir").value.trim();
+  if(nombre.length<2){out.textContent="Escribe al menos dos caracteres del nombre.";return}
+  const actual=++solicitud;
+  b.disabled=true;out.textContent="Buscando por nombre y dirección…";
+  try{
+   const r=await api("POST","/api/radar/negocio-exacto",{nombre,direccion,actividad:RD.act,zona:RD.centro?"":RD.zona,centro:RD.centro?{...RD.centro,radio:RD.radio}:null});
+   if(actual!==solicitud||!out.isConnected||!$("#dlg").open)return;
+   if(!r.ok){out.textContent=r.data.error||"No se pudo completar esa búsqueda.";return}
+   const d=r.data, cs=d.candidatos||[];
+   out.innerHTML=`<p><b>${esc(d.mensaje)}</b></p>
+    ${cs.map((c,i)=>`<div class="it"><b>${esc(c.nombre)}</b> <span class="chip">${esc(EX_COINC[c.coincidencia]||"Comprueba la ficha")}</span>
+    <div><small>${esc(c.direccion||"Dirección sin registrar")} · ${esc(c.fuente)}${c.fecha?` · ${esc(c.fecha)}`:""}</small></div>
+    <div><small>${esc(c.actividad_radar||c.actividad||"Actividad sin clasificar")}${c.sector==="otro"?" · No coincide con el sector seleccionado":""}${c.ubicacion==="fuera"?` · Fuera del ámbito: ${esc(d.zona_consultada)} (según el marcador)`:""}${c.estado_origen==="temporarily_closed"?" · Marcado como cerrado temporalmente":c.estado_origen==="permanently_closed"?" · Marcado como cerrado permanentemente":""}</small></div>
+    ${c.id_crm||c.item?`<button type="button" class="s exac_open" data-i="${i}">${c.id_crm?(c.coincidencia==="conflicto_direccion"?"Ver otra sucursal en el CRM":"Abrir ficha del CRM"):"Ver ficha provisional"}</button>`:""}
+    </div>`).join("")}
+    ${d.total_candidatos>cs.length?`<p><small>Mostrando ${cs.length} de ${d.total_candidatos} candidatos. Añade el nombre completo y la dirección para acotar.</small></p>`:""}
+    ${Array.isArray(d.fuentes)?`<details><summary>Fuentes de esta búsqueda</summary><ul>${d.fuentes.map(f=>`<li>${esc(f.nombre)}: ${f.estado==="sin_importar"?"sin importar":`${f.coincidencias} candidatos por nombre`}${f.edicion?` · edición ${esc(f.edicion)}`:""}</li>`).join("")}</ul><p><small>No consulta OpenStreetMap en directo. Google Maps es un enlace de comprobación, no una importación.</small></p></details>`:""}
+    <p><small>Una coincidencia es un indicio, no confirma que siga abierto. No se guarda ni se cambia ninguna ficha al buscar.</small></p>
+    ${d.url_google?`<p><a target="_blank" rel="noopener noreferrer" href="${esc(d.url_google)}">Comprobar nombre y dirección en Google Maps ↗</a></p>`:""}`;
+   out.querySelectorAll(".exac_open").forEach(el=>el.onclick=()=>{
+    const c=cs[Number(el.dataset.i)];if(!c)return;
+    $("#dlg").close();
+    if(c.id_crm){go("ficha",c.id_crm);return}
+    if(c.item){
+     RD.sel={...c.item,actividad_exacta:c.actividad_radar||"",hallazgo_exacto:true};
+     go("previa");
+    }
+   });
+  }catch{if(actual===solicitud&&out.isConnected)out.textContent="No se pudo completar la búsqueda."}
+  finally{if(actual===solicitud)b.disabled=false}
+ };
+ $("#exac_nombre").focus();
+}
+function radarPick(it){if(it.guardado){go("ficha",it.guardado);return}RD.sel=it;go("previa")}
+function enlaces(r){const q=encodeURIComponent(r.name+" "+(r.address||"")+" Barcelona");return `<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${q}">Buscar en Google Maps</a> · <a target="_blank" rel="noopener" href="https://duckduckgo.com/?q=${q}">Buscar en internet</a>`}
+function previa(){const r=RD.sel;if(!r){go("radar");return}
+$("#main").innerHTML=`<p><button class="s" onclick="go('radar')">← Volver al radar (conserva filtros y resultados)</button></p><div class="card"><h2>${esc(r.name)} <span class="chip">ficha provisional · no guardada</span></h2>
+<p>${esc(r.address||"sin dirección")} ${r.neighborhood?"· "+esc(r.neighborhood):""}<br>Teléfono: ${esc(r.phone||"—")} · Email: ${esc(r.email||"—")}<br>Web: <b>${esc(r.web_status.replace("_"," "))}</b> ${r.web_url?`<a target="_blank" rel="noopener" href="${esc(r.web_url)}">${esc(r.web_url)}</a>`:""}</p>
+${opDetalle(r)}<div class="warn">${esc(r.web_nota)}</div>${r.aviso_dato?`<div class="warn">${esc(r.aviso_dato)}</div>`:""}<p>${enlaces(r)}</p>${r.solo_vivo?"":`<p><button class="s" onclick="abrirCompletar(null,RD.sel)">Completar ficha</button> <button class="s" onclick="buscarWebFicha(null,RD.sel)">Buscar web y reservas</button> ${borradorFP?.ref===r.osm_ref?"Borrador pendiente":""}</p>`}
+<b>De dónde sale cada dato</b>${Object.entries(r.sources).map(([k,s])=>`<div><small>${esc(k)}: ${esc(s.fuente)} · ${esc(s.fecha)} · <a target="_blank" rel="noopener" href="${esc(s.url)}">ver fuente</a></small></div>`).join("")}
+${r.fuente==="Foursquare"?`<p><small>Datos de <b>Foursquare</b>, mostrados en vivo.</small></p>`:""}${r.restringida&&String(r.osm_ref).startsWith("fsq/")?`<div class="warn">Con tu plan, Foursquare <b>no permite guardar sus datos</b> (solo su identificador). Escribe tú lo que quieras guardar:</div><div class="row"><label>Nombre<br><input id="mn_n"></label><label>Teléfono<br><input id="mn_t"></label><label>Dirección<br><input id="mn_d" size="30"></label><label>Web<br><input id="mn_w" size="26"></label></div><p><button onclick="radarAdd()">Guardar con los datos que he escrito</button> <button class="s" onclick="go('radar')">No añadir</button></p>`:`<p><button onclick="radarAdd()">Añadir al CRM y abrir su ficha</button> <button class="s" onclick="go('radar')">No añadir</button></p>`}</div>`}
+async function radarAdd(){const it=RD.sel,man=document.getElementById("mn_n")?{name:$("#mn_n").value,phone:$("#mn_t").value,address:$("#mn_d").value,web_url:$("#mn_w").value}:undefined;const actividad=it.hallazgo_exacto?(it.actividad_exacta||""):(RD.res?.actividad||RD.act);let r=await api("POST","/api/radar/add",{item:it,actividad,manual:man});
+if(r.status===409&&confirm("Posible duplicado en el CRM: "+r.data.duplicates.map(d=>d.name).join(", ")+". ¿Añadir igualmente?"))r=await api("POST","/api/radar/add",{item:it,actividad,manual:man,force:true});
+if(r.ok){it.guardado=r.data.id;const d=borradorFP?.ref===it.osm_ref?borradorFP.data:null;
+if(d){const f=await api("PUT",`/api/businesses/${r.data.id}/ficha-publica`,d);if(f.ok)borradorFP=null;else alert("Negocio guardado, revisión pendiente: "+f.data.error)}
+go("ficha",r.data.id)}else if(r.status!==409)alert(r.data.error)}
+
+/* ---------- Negocios ---------- */
+async function negocios(){const l=(await api("GET","/api/businesses")).data;
+$("#main").innerHTML=`<div class="card"><h3>Añadir negocio a mano</h3><div class="row">${["name:Nombre","activity:Actividad","neighborhood:Barrio","phone:Teléfono","address:Dirección"].map(x=>{const[k,t]=x.split(":");return`<label>${t}<br><input id="n_${k}"></label>`}).join("")}<button onclick="añadir()">Añadir</button></div></div>
+<div class="card"><div class="row"><label>Filtrar<br><input id="flt" value="${esc(filtro)}" oninput="filtro=this.value;tabla()"></label><label>Etapa<br><select id="fe" onchange="filtroEtapa=this.value;tabla()"><option value="">todas</option>${ETAPAS.map(e=>`<option ${e===filtroEtapa?"selected":""}>${e}</option>`).join("")}</select></label></div><table id="tb"></table></div>`;window._l=l;tabla()}
+function tabla(){const f=filtro.toLowerCase();$("#tb").innerHTML="<tr><th>Nombre</th><th>Actividad</th><th>Barrio</th><th>Etapa</th><th>Web</th></tr>"+window._l.filter(b=>(b.name+b.activity+b.neighborhood).toLowerCase().includes(f)&&(!filtroEtapa||b.stage===filtroEtapa)).map(b=>`<tr class="c" onclick="go('ficha',${b.id})"><td>${esc(b.name)}</td><td>${esc(b.activity)}</td><td>${esc(b.neighborhood)}</td><td>${esc(b.stage)}</td><td>${esc(b.web_status.replace("_"," "))}</td></tr>`).join("")}
+async function añadir(force){const b={force};["name","activity","neighborhood","phone","address"].forEach(k=>b[k]=$("#n_"+k).value);let r=await api("POST","/api/businesses",b);
+if(r.status===409&&confirm("Posible duplicado: "+r.data.duplicates.map(d=>d.name).join(", ")+". ¿Añadirlo igualmente?"))r=await api("POST","/api/businesses",{...b,force:true});
+if(r.ok)go("ficha",r.data.id);else if(r.status!==409)alert(r.data.error)}
+
+const FP_ETIQUETAS={sin_revisar:"Sin revisar",enlace_visible:"Enlace visible · no probado",online:"Reserva online comprobada",solo_telefono:"Solo teléfono en la ficha consultada",no_localizada:"No localizada en la página revisada"};
+const FP_WEB={sin_revisar:"Web sin revisar",localizada:"Web propia localizada",no_localizada:"Web propia no localizada tras buscar"};
+let borradorFP=null;
+function enlacesFichaPublica(r){
+ const bases=/restaur|cafeter|bar\s*\//i.test(r.activity||RD.act)?["TheFork","CoverManager"]:/dent|fisio/i.test(r.activity||RD.act)?["Doctoralia"]:/pádel|tenis|padel/i.test(r.activity||RD.act)?["Playtomic"]:["Booksy","Fresha","Treatwell"];
+ return bases.map(n=>`<a target="_blank" rel="noopener noreferrer" href="https://duckduckgo.com/?q=${encodeURIComponent([r.name,r.address,"Barcelona",n].filter(Boolean).join(" "))}">${n}</a>`).join(" · ");
+}
+async function abrirCompletar(bid,r,candidata=null){
+ const saved=bid?(await api("GET",`/api/businesses/${bid}/ficha-publica`)).data:{};
+ const pending=!bid&&borradorFP?.ref===r.osm_ref?borradorFP.data:null;
+ const d={web:r.web_url||"",...saved,...pending};
+ if(candidata)d.tipo_fuente="web_publica";
+ if(candidata?.tipo==="web"){d.web=candidata.url;d.estado_web="sin_revisar";d.fuente=candidata.url}
+ if(candidata?.tipo==="reservas"){d.reserva=candidata.url;d.estado_reserva="sin_revisar";d.fuente=candidata.url}
+ mostrar("Completar ficha", `<p>Revisa una web propia o pega tú el enlace de reservas. No se descargan fichas de las plataformas.</p>
+ ${candidata?'<p class="warn">Enlace candidato: comprueba que es esta sucursal antes de confirmar el estado.</p>':""}
+ <label>Web propia<br><input id="p_web" type="url" size="35" value="${esc(d.web||"")}"></label>
+ <label>Estado de web propia<br><select id="p_estado_web">${Object.entries(FP_WEB).map(([v,t])=>`<option value="${v}" ${(d.estado_web||(saved.web?"localizada":"sin_revisar"))===v?"selected":""}>${t}</option>`).join("")}</select></label>
+ <button class="s" id="p_revisar">Leer web pública</button>
+ <p>Buscar una ficha por nombre y dirección: ${enlacesFichaPublica(r)}</p>
+ <div class="row"><label>Enlace de reservas<br><input id="p_reserva" type="url" size="35" value="${esc(d.reserva||"")}"></label>
+ <label>Estado<br><select id="p_estado">${Object.entries(FP_ETIQUETAS).map(([v,t])=>`<option value="${v}" ${d.estado_reserva===v?"selected":""}>${t}</option>`).join("")}</select></label></div>
+ <div class="row"><label>Servicios y precios comprobados (ej. Limpieza facial · 35 €)<br><textarea id="p_serv" rows="4" cols="32">${esc([].concat(d.servicios||[]).join("\n"))}</textarea></label>
+ <label>Horarios<br><textarea id="p_hor" rows="4" cols="26">${esc([].concat(d.horarios||[]).join("\n"))}</textarea></label></div>
+ <label>Procedencia<br><select id="p_tipo"><option value="web_publica">Página pública comprobada</option><option value="negocio" ${d.tipo_fuente==="negocio"?"selected":""}>Datos facilitados por el negocio</option></select></label>
+ <div id="p_link_row"><label>Enlace de la fuente comprobada<br><input id="p_fuente" type="url" size="35" value="${esc(d.fuente||"")}"></label></div>
+ <div id="p_owner_row" hidden><label><input id="p_owner_ok" type="checkbox"> Estos datos los ha facilitado el negocio y corresponden a esta sucursal.</label></div>
+ <p id="p_aviso" role="status">${d.fecha?"Última revisión guardada: "+esc(d.fecha):""}</p>
+ <button id="p_guardar">${bid?"Guardar revisión":"Mantener borrador (sin añadir al CRM)"}</button>`);
+ const aviso=t=>{if($("#p_aviso"))$("#p_aviso").textContent=t};
+ const tipo=$("#p_tipo");
+ const ajustar=()=>{const owner=tipo.value==="negocio";$("#p_link_row").hidden=owner;$("#p_owner_row").hidden=!owner;
+ $("#p_revisar").disabled=owner;if(!owner)$("#p_owner_ok").checked=false};
+ tipo.onchange=ajustar;ajustar();
+ const leer=$("#p_revisar");leer.onclick=async()=>{leer.disabled=true;aviso("Leyendo la página pública…");try{
+ const z=await api("POST","/api/ficha-publica/revisar",{url:$("#p_web").value});if(!leer.isConnected)return;
+ if(!z.ok){aviso(z.data.error||"No se pudo revisar.");return}const v=z.data;
+ $("#p_web").value=v.web;$("#p_estado_web").value="localizada";if(!$("#p_fuente").value)$("#p_fuente").value=v.fuente;
+ if(!$("#p_reserva").value&&$("#p_estado").value==="sin_revisar"){$("#p_reserva").value=v.reserva;$("#p_estado").value=v.estado_reserva}
+ if(!$("#p_serv").value)$("#p_serv").value=v.servicios.join("\n");
+ if(!$("#p_hor").value)$("#p_hor").value=v.horarios.join("\n");
+ aviso("Propuesta lista. Confirma que es el negocio correcto y revisa los campos antes de guardar.");
+ }catch(e){if(leer.isConnected)aviso("No se pudo conectar. Puedes rellenar la ficha a mano.")}finally{leer.disabled=false}};
+ const guardar=$("#p_guardar");guardar.onclick=async()=>{
+ const data={web:$("#p_web").value,estado_web:$("#p_estado_web").value,reserva:$("#p_reserva").value,estado_reserva:$("#p_estado").value,servicios:$("#p_serv").value,horarios:$("#p_hor").value,fuente:tipo.value==="negocio"?"":$("#p_fuente").value,tipo_fuente:tipo.value,confirmar_fuente_negocio:$("#p_owner_ok").checked};
+ if(data.estado_web==="localizada"&&!data.web||data.estado_web==="no_localizada"&&data.web){aviso("Comprueba que el estado de la web coincide con el enlace.");return}
+ if(data.tipo_fuente==="negocio"&&!data.confirmar_fuente_negocio){aviso("Confirma que los datos vienen del propio negocio.");return}
+ if(data.tipo_fuente!=="negocio"&&!data.fuente){aviso("Añade el enlace de la fuente que has comprobado.");return}
+ if(!bid){borradorFP={ref:r.osm_ref,data};$("#dlg").close();if(view==="previa")previa();return}
+ guardar.disabled=true;try{const z=await api("PUT",`/api/businesses/${bid}/ficha-publica`,data);if(!guardar.isConnected)return;if(!z.ok){aviso(z.data.error||"No se pudo guardar.");return}$("#dlg").close();if(view==="ficha"&&cur===bid){cargarResumenFichaPublica(bid);cargarOfertaDemo(bid);cargarAfectados(bid)}}catch(e){if(guardar.isConnected)aviso("No se pudo guardar la revisión.")}finally{guardar.disabled=false}};
+}
+async function cargarResumenFichaPublica(bid){
+ const e=$("#fp_resumen");if(!e)return;const r=await api("GET",`/api/businesses/${bid}/ficha-publica`);if(!e.isConnected||!r.ok)return;const d=r.data;
+ e.innerHTML=d.fecha?`<p><b>Web propia:</b> ${esc(FP_WEB[d.estado_web]||(d.web?FP_WEB.localizada:FP_WEB.sin_revisar))}</p><p><b>Reservas:</b> ${esc(FP_ETIQUETAS[d.estado_reserva]||"Sin revisar")} ${esc(d.proveedor||"")} ${d.reserva?`· <a href="${esc(d.reserva)}" target="_blank" rel="noopener noreferrer">Abrir enlace</a>`:""}</p><p><b>Servicios:</b> ${esc(d.servicios.join(" · ")||"Sin datos")}</p><p><b>Horarios:</b> ${esc(d.horarios.join(" · ")||"Sin datos")}</p><small>${d.tipo_fuente==="negocio"?"Datos facilitados por el negocio":`<a href="${esc(d.fuente)}" target="_blank" rel="noopener noreferrer">Fuente</a>`} · ${esc(d.fecha)}</small>`:"<small>Sin revisión guardada.</small>";
+}
+
+const afValor=v=>Array.isArray(v)?v.join(" · ")||"Sin confirmar":v||"Sin confirmar";
+async function cargarAfectados(bid){
+ const e=$("#af_resumen");if(!e)return;
+ try{
+  const r=await api("GET",`/api/businesses/${bid}/afectados`);
+  if(!r.ok||!e.isConnected)return;
+  const n=r.data.grupos.length;
+  e.innerHTML=n?`<p><b>${n} ${n===1?"área necesita":"áreas necesitan"} revisión</b> <button class="s" id="af_abrir">Actualizar afectados</button></p>`:"";
+  const b=e.querySelector("#af_abrir");if(b)b.onclick=()=>abrirAfectados(bid);
+ }catch{}
+}
+async function abrirAfectados(bid){
+ mostrar("Actualizar afectados",'<p id="af_panel" role="status">Comparando la ficha con los borradores…</p>');
+ const el=$("#af_panel"),ruta=`/api/businesses/${bid}/afectados`;
+ try{
+  const r=await api("GET",ruta);
+  if(!el.isConnected||!$("#dlg").open)return;
+  if(!r.ok){el.textContent=r.data.error||"No se pudo preparar la revisión.";return}
+  const p=r.data;
+  if(!p.grupos.length){el.textContent="No hay cambios pendientes en los borradores.";return}
+  el.outerHTML=`<div id="af_panel"><p>Solo se actualizan las partes que no has editado. No se publica nada, no se envían mensajes ni se usa IA.</p>
+  ${p.grupos.map(g=>`<section class="card"><label><input type="checkbox" class="af_grupo" value="${esc(g.id)}"> <b>${esc(g.nombre)}</b></label>
+  ${g.datos.map(d=>`<p><small><b>${esc(d.campo)}</b><br>Antes: ${esc(afValor(d.antes))}<br>Ahora: ${esc(afValor(d.ahora))}</small></p>`).join("")}
+  ${g.piezas.map(x=>`<p><b>${esc(x.nombre)}</b>${x.cambios.length?`<br><small>Propuesta: ${esc(x.cambios.join(" · "))}</small>`:""}${x.manual.length?`<br><small>Conservar y revisar a mano: ${esc(x.manual.join(" · "))}</small>`:""}</p>`).join("")}</section>`).join("")}
+  <label id="af_manual_fila" hidden><input type="checkbox" id="af_manual"> Conservar los textos manuales y revisarlos aparte.</label>
+  <p><button id="af_aplica" disabled>Aplicar cambios a los borradores seleccionados</button></p><p id="af_aviso" role="status"></p></div>`;
+  const panel=$("#af_panel"),goBtn=$("#af_aplica"),manual=$("#af_manual"),msg=$("#af_aviso");
+  const seleccion=()=>Array.from(panel.querySelectorAll(".af_grupo:checked"),n=>n.value);
+  const necesita=()=>p.grupos.some(g=>seleccion().includes(g.id)&&g.piezas.some(z=>z.manual.length));
+  const refresca=()=>{const n=necesita();$("#af_manual_fila").hidden=!n;goBtn.disabled=!seleccion().length||n&&!manual.checked};
+  panel.onchange=refresca;
+  goBtn.onclick=async()=>{
+   const ids=seleccion();if(!ids.length)return;
+   goBtn.disabled=true;
+   try{
+    const z=await api("POST",ruta,{firma:p.firma,grupos:ids,confirmar:true,conservar_manual:manual.checked});
+    if(!panel.isConnected||!$("#dlg").open)return;
+    if(!z.ok){msg.textContent=z.data.error||"No se pudo aplicar la propuesta.";refresca();return}
+    const d=z.data;
+    const resumen=[d.web?"Nueva versión de la web.":"",d.creativos?`Borradores de publicidad o vídeo actualizados: ${d.creativos}.`:"",d.asistente?"Respuestas del simulador actualizadas.":""].filter(Boolean).join(" ");
+    panel.innerHTML=`<p>${esc(resumen||"Revisión guardada.")} Se conservaron las ediciones manuales. No se activó ni publicó nada.</p>`;
+    if(view==="ficha"&&cur===bid){cargarAfectados(bid);site();pub()}
+   }catch{if(panel.isConnected&&$("#dlg").open){msg.textContent="No se pudo completar.";refresca()}}
+  };
+ }catch{if(el.isConnected)el.textContent="No se pudo preparar la revisión."}
+}
+async function cargarOfertaDemo(bid){
+ const e=$("#f_oferta_demo");if(!e)return;
+ const [r,d]=await Promise.all([api("GET",`/api/businesses/${bid}/recomendacion`),api("GET",`/api/businesses/${bid}/demo`)]);
+ if(!e.isConnected)return;
+ if(!r.ok||!d.ok){e.textContent="No se pudo cargar la propuesta o la demo.";return}
+ const rec=r.data,demo=d.data,base=`/api/businesses/${bid}`;
+ e.innerHTML=`<h3>Qué ofrecerle</h3><p><b>${esc(rec.texto||"Revisa la web y las reservas primero.")}</b> ${rec.manual?'<span class="chip">Editada por ti</span>':""}</p>
+ ${rec.motivo?`<p><small>${esc(rec.motivo)}</small></p>`:""}
+ <label>Tu recomendación (opcional)<br><textarea id="r_oferta_txt" rows="2" maxlength="500" cols="44">${esc(rec.manual?rec.texto:"")}</textarea></label>
+ <button id="r_oferta_save" class="s">Guardar recomendación</button><small> Déjala vacía para volver a la sugerencia automática.</small>
+ <h3>Demo privada de Webs</h3><p><small>Una página local separada de la web que ya tienes. No se publica ni se envía.</small></p>
+ ${demo.titulo?`
+ <div class="row"><label>Título<br><input id="d_tit" size="35" value="${esc(demo.titulo)}"></label><label>Texto de portada<br><input id="d_sub" size="38" value="${esc(demo.subtitulo)}"></label></div>
+ <label>Servicios (una línea por servicio)<br><textarea id="d_serv" rows="4" cols="42">${esc((demo.servicios||[]).join("\n"))}</textarea></label>
+ <div class="row"><label>Enlace a la agenda actual<br><input type="url" id="d_res" size="35" value="${esc(demo.enlace_reserva||"")}"></label>
+ <label>Texto del botón<br><input id="d_btn" value="${esc(demo.boton||"")}"></label></div>
+ <p><button id="d_save">Guardar cambios de la demo</button> <a class="btn s" target="_blank" rel="noopener noreferrer" href="${base}/demo/vista">Vista privada</a> <a class="btn s" href="${base}/demo/exportar">Descargar HTML</a></p>`:
+ '<button id="d_crear">Preparar demo</button><p><small>Usa los servicios guardados en la revisión y el enlace de reservas si está localizado.</small></p>'}
+ <p id="f_oferta_msg" role="status"></p>`;
+ const actuar=async(b,method,url,body,msg)=>{
+  b.disabled=true;
+  try{const z=await api(method,url,body);if(!e.isConnected)return;
+   if(z.ok){await cargarOfertaDemo(bid);if(e.isConnected&&$("#f_oferta_msg"))$("#f_oferta_msg").textContent=msg}
+   else $("#f_oferta_msg").textContent=z.data.error||"No se pudo guardar.";
+  }catch{if(e.isConnected&&$("#f_oferta_msg"))$("#f_oferta_msg").textContent="No se pudo completar."; }
+  finally{b.disabled=false}
+ };
+ $("#r_oferta_save").onclick=()=>actuar($("#r_oferta_save"),"PUT",base+"/recomendacion",{texto:$("#r_oferta_txt").value},"Recomendación guardada.");
+ if(e.querySelector("#d_crear"))$("#d_crear").onclick=()=>actuar($("#d_crear"),"POST",base+"/demo",{},"Demo lista. Puedes editarla antes de compartir.");
+ if(e.querySelector("#d_save"))$("#d_save").onclick=()=>actuar($("#d_save"),"PUT",base+"/demo",{
+  titulo:$("#d_tit").value,subtitulo:$("#d_sub").value,servicios:$("#d_serv").value,enlace_reserva:$("#d_res").value,boton:$("#d_btn").value
+ },"Cambios guardados.");
+}
+
+/* ---------- Ficha ---------- */
+async function ficha(){const b=(await api("GET","/api/businesses/"+cur)).data;let src={};try{src=JSON.parse(b.sources||"{}")}catch(e){}
+$("#main").innerHTML=`<p><button class="s" onclick="go('negocios')">← Negocios</button> <button class="s" onclick="go('radar')">← Radar (conserva filtros y resultados)</button></p><div class="card"><h3>Pídele algo al Coordinador sobre este negocio</h3><p><small>Dentro de esta ficha, «este negocio» es este. Prueba: «haz un cartel para stories», «prepara la propuesta» o «cómo va».</small></p>${chatHtml("coordinador",b.id,170)}</div><div class="card"><h2>${esc(b.name)}</h2><div class="row">
+${["name:Nombre","activity:Actividad","neighborhood:Barrio","address:Dirección","phone:Teléfono","email:Email","source:Fuente del dato","web_url:Web actual"].map(x=>{const[k,t]=x.split(":");return`<label>${t}<br><input id="f_${k}" value="${esc(b[k])}"></label>`}).join("")}
+<label>Estado de su web<br><select id="f_web_status">${["sin_comprobar","encontrada","no_encontrada"].map(s=>`<option ${b.web_status===s?"selected":""} value="${s}">${s.replace("_"," ")}</option>`).join("")}</select></label>
+<label>Etapa comercial<br><select id="f_stage">${ETAPAS.map(s=>`<option ${b.stage===s?"selected":""}>${s}</option>`).join("")}</select></label></div>
+${Object.keys(src).length?`<details><summary>De dónde sale cada dato</summary>${Object.entries(src).map(([k,s])=>`<div><small>${esc(k)}: ${esc(s.fuente)} · ${esc(s.fecha)} · <a target="_blank" rel="noopener" href="${esc(s.url)}">ver</a></small></div>`).join("")}</details>`:""}
+<p>${enlaces(b)}</p><p><button onclick="guardar()">Guardar</button> <button class="s" onclick="webcheck()">Comprobar web</button> <button class="s" onclick="diagnostico()">Diagnosticar web</button> <button class="s" onclick="propuesta()">Preparar propuesta</button> <button class="s" onclick="legal()">Revisar contacto (Legal)</button> <button class="d" onclick="borrar()">Quitar negocio</button></p></div>
+<div class="card"><h3>Revisión de la ficha pública</h3><div id="fp_resumen"></div><p><button class="s" id="fp_abrir">Completar ficha</button> <button class="s" id="fp_buscar">Buscar web y reservas</button> <button class="s" id="fp_google">Ficha en Google Maps</button></p><div id="fp_google_resumen"></div>
+<div id="af_resumen"></div></div>
+<div class="card" id="f_oferta_demo"><h3>Qué ofrecerle</h3></div>
+<div class="card"><h3>Contactos, propuestas, notas y seguimientos</h3><div class="row"><label>Tipo<br><select id="nk"><option>nota</option><option>propuesta</option><option>seguimiento</option></select></label><label>Texto<br><input id="nt" size="30"></label><label>Fecha<br><input type="date" id="nd"></label><button onclick="nota()">Añadir</button></div>
+${b.notes.map(n=>`<div style="${n.done?"text-decoration:line-through;color:#888":""}">• <b>${esc(n.kind)}</b> ${esc(n.due)} <span style="white-space:pre-wrap">${esc(n.text)}</span> ${n.kind==="seguimiento"?`<a href="#" onclick="hecho(${n.id}).then(ficha);return false">${n.done?"reabrir":"hecho"}</a> `:""}<a href="#" onclick="quitar('notes',${n.id});return false">quitar</a></div>`).join("")}
+<h4>Contactos</h4><div class="row"><input id="cn" placeholder="Nombre"><input id="cr" placeholder="Cargo"><input id="cp" placeholder="Teléfono"><button class="s" onclick="contacto()">Añadir contacto</button></div>
+${b.contacts.map(c=>`<div>• ${esc(c.name)} ${esc(c.role)} ${esc(c.phone)} <a href="#" onclick="quitar('contacts',${c.id});return false">quitar</a></div>`).join("")}</div>
+<div class="card"><h3>Web con reservas</h3><button onclick="pedir()">Pedir la web al Coordinador</button><div id="runs"></div><div id="site"></div></div>
+<div class="card"><h3>Agenda de reservas</h3><div id="agenda"></div></div>
+<div class="card"><h3>Asistente de atención al cliente</h3><div id="asis"></div></div>
+<div class="card"><h3>Contrato (agente Contratos)</h3><div id="contrato"></div></div>
+<div class="card"><h3>Publicidad y vídeo</h3><div id="pub"></div><div id="pubEd"></div></div>`;
+$("#fp_abrir").onclick=()=>abrirCompletar(b.id,b);$("#fp_buscar").onclick=()=>buscarWebFicha(b.id,b);$("#fp_google").onclick=()=>abrirGoogleFicha(b);cargarGoogleResumen(b.id);cargarResumenFichaPublica(b.id);cargarOfertaDemo(b.id);cargarAfectados(b.id);await runs();await site();agenda();asis();contrato();pub();chatInit("coordinador");if(window._abrirCrea){const c=window._abrirCrea;window._abrirCrea=null;pubAbrir(c)}timer=setInterval(runs,1500)}
+async function cargarGoogleResumen(bid){
+ const e=$("#fp_google_resumen");if(!e)return;
+ try{const r=await api("GET",`/api/businesses/${bid}/google-ficha`);
+ if(r.ok&&e.isConnected&&r.data.confirmada&&r.data.referencia)e.innerHTML=`<small>Referencia de sucursal confirmada · ${esc(r.data.fecha_confirmacion||"")} · <a target="_blank" rel="noopener noreferrer" href="${esc(r.data.referencia)}">Abrir en Google Maps</a></small>`;
+ else if(e.isConnected)e.textContent="";
+ }catch{if(e.isConnected)e.textContent=""}
+}
+async function abrirGoogleFicha(b){
+ mostrar("Ficha en Google Maps",'<p id="gm_body" role="status">Preparando la búsqueda…</p>');
+ const box=$("#gm_body"), base=`/api/businesses/${b.id}/google-ficha`;
+ try{
+ const r=await api("GET",base);if(!box.isConnected||!$("#dlg").open)return;
+ if(!r.ok){box.textContent=r.data.error||"No se pudo preparar la búsqueda.";return}
+ const d=r.data;
+ box.outerHTML=`<div id="gm_body">
+ <p><b>${esc(d.nombre)}</b> · ${esc(d.direccion||"Dirección sin confirmar")}</p>
+ <p><a class="btn s" target="_blank" rel="noopener noreferrer" href="${esc(d.url_busqueda)}">Buscar este negocio en Google Maps ↗</a></p>
+ <p>Abre el resultado y comprueba la calle y el número. Si cuadra, copia la dirección completa del navegador, no el enlace corto de Compartir. Guardar el enlace no importa datos de Google.</p>
+ ${!d.direccion_confirmable?'<p class="warn">Para guardar una referencia, primero guarda calle y número en la ficha del negocio.</p>':""}
+ <label>Enlace de la ficha<br><input id="gm_url" type="url" size="35" value="${esc(d.referencia||"")}" ${d.direccion_confirmable?"":"disabled"}></label>
+ <p><label><input id="gm_check" type="checkbox" ${d.direccion_confirmable?"":"disabled"}> He comprobado que es la misma sucursal.</label></p>
+ <div class="row"><button id="gm_save" disabled>Guardar enlace</button>${d.referencia?'<button class="s" id="gm_remove">Quitar enlace</button>':""} <button class="s" id="gm_fill">Completar datos de la web o del negocio</button></div>
+ <p id="gm_msg" role="status">${d.confirmada?"Referencia guardada como ayuda para localizar el negocio.":""}</p></div>`;
+ const box2=$("#gm_body"), check=$("#gm_check"),url=$("#gm_url"),save=$("#gm_save"),message=$("#gm_msg");
+ const actualiza=()=>{save.disabled=!d.direccion_confirmable||!check.checked||!url.value.trim()};
+ check.onchange=url.oninput=actualiza;
+ const enviar=async(boton,body)=>{
+  boton.disabled=true;
+  try{const z=await api("POST",base,body);if(!box2.isConnected||!$("#dlg").open)return;
+   message.textContent=z.ok?(body.borrar?"Enlace eliminado.":"Enlace confirmado. Completa los datos operativos desde la web oficial o con el negocio."):z.data.error;
+   if(z.ok){check.checked=false;if(body.borrar){url.value="";boton.remove()}cargarGoogleResumen(b.id)}
+  }catch{if(box2.isConnected)message.textContent="No se pudo guardar el enlace."}finally{if(boton===save)actualiza();else boton.disabled=false}
+ };
+ save.onclick=()=>enviar(save,{url:url.value,confirmar_sucursal:true,nombre:d.nombre,direccion:d.direccion});
+ if($("#gm_remove"))$("#gm_remove").onclick=e=>enviar(e.currentTarget,{borrar:true});
+ $("#gm_fill").onclick=()=>{$("#dlg").close();abrirCompletar(b.id,b)};
+ }catch{if(box.isConnected)box.textContent="No se pudo preparar la búsqueda de Google Maps."}
+}
+const val=k=>$("#f_"+k).value;
+async function guardar(){const b={};["name","activity","neighborhood","address","phone","email","source","web_url","web_status","stage"].forEach(k=>b[k]=val(k));const r=await api("PUT","/api/businesses/"+cur,b);alert(r.ok?"Guardado":r.data.error)}
+async function webcheck(){const r=(await api("POST",`/api/businesses/${cur}/web-check`)).data;mostrar("Comprobar web",`<p>${esc(r.mensaje)}</p><p><a target="_blank" rel="noopener" href="${esc(r.buscar)}">Buscar a mano en internet</a></p>`);ficha()}
+async function diagnostico(){const r=(await api("POST",`/api/businesses/${cur}/diagnostico`)).data;mostrar("Diagnóstico de su web",r.ok?`<p><small>${esc(r.url)} · ${esc(r.nota)}</small></p>`+r.hallazgos.map(h=>`<div><span class="chip ${h.estado}">${h.estado}</span> <b>${esc(h.tema)}</b>: ${esc(h.detalle)}</div>`).join("")+`<p>Mejoras detectadas: <b>${r.mejoras}</b>. Comercial las usará en la propuesta.</p>`:`<p class="err">${esc(r.error)}</p>`)}
+async function propuesta(){const r=(await api("POST",`/api/businesses/${cur}/propuesta`)).data;mostrar("Borrador de propuesta (Comercial)",`<pre style="white-space:pre-wrap;font:inherit">${esc(r.texto)}</pre><p><small>Guardado como nota «propuesta» y un seguimiento a 7 días. No se envía nada.</small></p>`);ficha()}
+async function legal(){const r=(await api("GET",`/api/businesses/${cur}/legal`)).data;mostrar("Revisión de contacto (Legal)",r.puntos.map(p=>`<p><b>${esc(p.tema)}</b><br>${esc(p.detalle)}</p>`).join("")+`<div class="warn">${esc(r.nota)}</div>`)}
+async function borrar(){if(confirm("¿Quitar este negocio y todos sus datos (notas, web, reservas, conversaciones)? No se puede deshacer.")){await api("DELETE","/api/businesses/"+cur+"?confirm=1");go("negocios")}}
+async function nota(){await api("POST",`/api/businesses/${cur}/notes`,{kind:$("#nk").value,text:$("#nt").value,due:$("#nd").value});ficha()}
+async function contacto(){await api("POST",`/api/businesses/${cur}/contacts`,{name:$("#cn").value,role:$("#cr").value,phone:$("#cp").value});ficha()}
+async function quitar(t,id){if(confirm("¿Quitar?")){await api("DELETE",`/api/businesses/${cur}/${t}/${id}`);ficha()}}
+async function pedir(){await api("POST",`/api/businesses/${cur}/web-request`);runs()}
+let lastSig="";
+function traspaso(t){
+ const h=t.handoff;
+ if(!h)return "";
+ const recibe=(h.recibe||[]).map(d=>esc(d.agente||d.paso)).join(", ");
+ const fuente=(h.fuentes||[]).map(x=>`<li>${esc(x.campo)} · ${esc(x.fuente)}${x.fecha?` · ${esc(x.fecha)}`:""}${x.estado?` · ${esc(x.estado)}`:""}</li>`).join("");
+ const entregas=(h.artefactos||[]).map(x=>`<li>${esc(x.tipo)}: ${esc(x.valor)}</li>`).join("");
+ const pendientes=(h.pendientes||[]).map(x=>`<li>${esc(x.campo)} · ${esc(x.responsable)}: ${esc(x.accion)}</li>`).join("");
+ return `<details data-paso="${esc(t.key)}"><summary>Qué recibió y qué entrega</summary>
+ ${recibe?`<p>Recibe de: ${recibe}</p>`:""}
+ ${fuente?`<p>Fuentes</p><ul>${fuente}</ul>`:""}
+ ${entregas?`<p>Entregas</p><ul>${entregas}</ul>`:""}
+ ${pendientes?`<p>Pendiente</p><ul>${pendientes}</ul>`:""}
+ ${h.siguiente?`<p>Siguiente: ${esc(Array.isArray(h.siguiente)?h.siguiente.join(", "):h.siguiente)}</p>`:""}</details>`;
+}
+async function runs(){if(view!=="ficha"||!$("#runs"))return;const bid=cur, el=$("#runs");
+ const q=await api("GET",`/api/businesses/${bid}/runs`);
+ if(!q.ok||!el.isConnected||view!=="ficha"||cur!==bid)return;
+ const r=q.data, sig=JSON.stringify(r);
+ if(el.dataset.sig===sig)return;
+ el.dataset.sig=sig;
+ const open=new Set(Array.from(el.querySelectorAll("details[open]"),d=>d.dataset.paso));
+ el.innerHTML=(r.interrumpido?'<p class="warn">El encargo se interrumpió al cerrar la app. Lo que ya se entregó sigue guardado.</p>':"")+
+ r.tasks.map(t=>`<div class="card"><b>${esc(t.title)}</b> <small>(${esc(t.agent)})</small> <span class="chip ${esc(t.status)}">${ST[t.status]||esc(t.status)}</span>
+ ${t.error?`<div class="err">${esc(t.error)}</div>`:""}
+ ${t.result?.estado==="borrador_apto"?'<p><b>Borrador revisado.</b> Aún no está listo para publicar.</p>':""}
+ ${t.result?.estado==="requiere_revision"?'<p class="warn">El borrador necesita revisión.</p>':""}
+ ${(t.result?.checks||[]).map(c=>`<div>${c.ok?"✔":"✘"} ${esc(c.name)} <small>${esc(c.detail||"")}</small></div>`).join("")}
+ ${(t.result?.avisos||[]).map(a=>`<div class="warn">${esc(a)}</div>`).join("")}
+ ${t.result?.ia?`<div><small>Textos: ${esc(t.result.ia)}</small></div>`:""}
+ ${t.result?.aprendizajes_aplicados?.length?`<div><small>Aprendizajes aprobados aplicados: ${t.result.aprendizajes_aplicados.map(esc).join("; ")}</small></div>`:""}
+ ${traspaso(t)}</div>`).join("")+
+ ((r.reanudable??(r.tasks.some(t=>["fallida","falta_dato","omitida"].includes(t.status))&&!r.tasks.some(t=>["trabajando","pendiente"].includes(t.status))))?'<button id="run_reanudar">Reanudar (lo ya hecho se conserva)</button>':"");
+ for(const d of el.querySelectorAll("details"))d.open=open.has(d.dataset.paso);
+ const button=el.querySelector("#run_reanudar");if(button)button.onclick=()=>reanudar(r.run_id);
+ const estado=bid+":"+r.tasks.map(t=>t.status).join();if(estado!==lastSig){lastSig=estado;site()}}
+async function reanudar(id){await api("POST","/api/runs/"+id+"/resume");runs()}
+function fields(c){const f=[["Titular","hero.headline",c.hero.headline],["Subtítulo","hero.sub",c.hero.sub],["Sobre nosotros"+(c.about.ia?" (redactado con IA: revísalo)":""),"about.text",c.about.text],["Color principal","brand.primary",c.brand.primary],["Texto del botón de reserva","booking.button",c.booking.button],["Teléfono","contact.phone",c.contact.phone],["Dirección","contact.address",c.contact.address],["Apertura del simulador","contact.hours.open",c.contact.hours.open],["Cierre del simulador","contact.hours.close",c.contact.hours.close],["Titular legal","legal.titular",c.legal.titular],["NIF/CIF","legal.nif",c.legal.nif],["Email de contacto","legal.email",c.legal.email]];
+c.services.forEach((s,i)=>f.push(["Servicio "+(i+1)+(s.estado==="ejemplo"?" (ejemplo)":""),`services.${i}.name`,s.name],["Precio € "+(i+1),`services.${i}.price`,s.precio_confirmado===false?"":s.price],["Minutos "+(i+1),`services.${i}.minutes`,s.duracion_confirmada===false?"":s.minutes]));c.gallery.forEach((g,i)=>f.push(["Pie foto "+(i+1),`gallery.${i}.caption`,g.caption]));return f}
+async function abrirRevisionExport(bid){
+ const x=await api("GET",`/api/businesses/${bid}/exportacion`);
+ if(!x.ok){mostrar("Exportación final",`<p>${esc(x.data.error||"No se puede preparar la exportación.")}</p>`);return}
+ const d=x.data,exe=`/api/businesses/${bid}/export`;
+ mostrar("Exportación final de esta versión",`<div class="warn">La exportación final no puede usar la agenda local ni mostrar citas simuladas. Elige un enlace público confirmado o exporta sin reservas.</div>
+ <p>Versión ${esc(d.version)}.</p><label><input id="ex_confirm" type="checkbox"> He comprobado con el negocio sus servicios, precios, horarios y datos de contacto de esta versión.</label>
+ <div class="row"><label>Reservas en la web final<br><select id="ex_modo"><option value="sin_reservas">No incluir reservas</option>${d.enlace_reserva?'<option value="enlace_publico">Enlace público ya comprobado</option>':""}</select></label></div>
+ ${d.enlace_reserva?`<p>Enlace disponible: <a rel="noopener noreferrer" target="_blank" href="${esc(d.enlace_reserva)}">${esc(d.enlace_reserva)}</a></p>`:""}
+ <p><button id="ex_save">Confirmar revisión</button> <a class="btn s" href="${exe}">Descargar borrador</a></p>
+ <p id="ex_state" role="status">${d.confirmado?"Esta versión ya está confirmada.":""}</p>
+ <p><a id="ex_final" class="btn" href="${exe}?final=1" ${d.puede_exportar?"":"hidden"}>Descargar web final</a></p>`);
+ const e=$("#ex_state"),b=$("#ex_save");if(d.modo_reserva)$("#ex_modo").value=d.modo_reserva;
+ b.onclick=async()=>{
+  if(!$("#ex_confirm").checked){e.textContent="Confirma primero los datos comprobados.";return}
+  const modo=$("#ex_modo").value;
+  b.disabled=true;
+  try{
+   const r=await api("POST",`/api/businesses/${bid}/exportacion`,{version:d.version,datos_confirmados:true,modo_reserva:modo,enlace_reserva:modo==="enlace_publico"?d.enlace_reserva:""});
+   if(!e.isConnected)return;if(!r.ok){e.textContent=r.data.error||"No se guardó la revisión.";return}
+   $("#ex_final").hidden=!r.data.puede_exportar;e.textContent="Revisión guardada para esta versión."
+  }catch{if(e.isConnected)e.textContent="No se pudo guardar la confirmación."}
+  finally{b.disabled=false}
+ };
+}
+
+async function site(){const el=$("#site"), bid=cur;if(!el)return;const d=(await api("GET",`/api/businesses/${bid}/site`)).data;if(view!=="ficha"||cur!==bid||el.isConnected===false)return;if(!d.site){el.innerHTML="";return}const c=d.site.content;
+el.innerHTML=`<p>Versión actual: <b>${d.site.version}</b> · <a class="btn" target="_blank" href="/site/${cur}">Abrir la web</a> <button class="s" onclick="movil()">Vista móvil / escritorio</button> <a class="btn s" href="/api/businesses/${cur}/export">Descargar borrador (.zip)</a> <button class="s" onclick="abrirRevisionExport(cur)">Revisar para exportar final</button></p>
+<iframe id="fr" src="/site/${cur}?v=${d.site.version}"></iframe>
+<h4>Editar (cada cambio es una versión nueva y el agente Webs te propondrá recordarlo)</h4><div class="row">${fields(c).map(([l,p,v])=>`<label>${l}<br><input data-p="${p}" value="${esc(v)}" onchange="editar(this)"></label>`).join("")}</div>
+<h4>Sustituir una foto (usa solo fotos que tengas autorizadas)</h4><div class="row">${[["hero","Portada"],...c.gallery.map((g,i)=>["gallery."+i,"Galería "+(i+1)])].map(([t,l])=>`<label>${l}<br><input type="file" accept="image/*" onchange="foto(this,'${t}')"></label>`).join("")}</div>
+<h4>Versiones</h4>${d.versions.map(v=>`<div>v${v.version} · ${esc(v.note)} <a href="#" onclick="restaurar(${v.version});return false">restaurar</a></div>`).join("")}
+<h4>Reservas</h4>${d.bookings.length?d.bookings.map(b=>`<div style="${b.status!=="confirmada"?"color:#888":""}">${esc(b.start.replace("T"," "))} · ${esc(b.service)} · ${esc(b.name)} · ${esc(b.phone)} · ${esc(b.status)} ${b.status==="confirmada"?`<a href="#" onclick="cancelar(${b.id});return false">cancelar</a>`:""}</div>`).join(""):"<small>Ninguna todavía. Abre la web y reserva.</small>"}`}
+function movil(){$("#fr").classList.toggle("m")}
+async function editar(i){if(!i.value.trim()&&/\.(?:price|minutes|open|close)$/.test(i.dataset.p)){site();return}const r=await api("PATCH",`/api/businesses/${cur}/site`,{changes:{[i.dataset.p]:i.value}});if(!r.ok)alert(r.data.error);site()}
+function foto(i,t){const f=i.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{const r=await api("POST",`/api/businesses/${cur}/photo`,{filename:f.name,data:rd.result,target:t});if(!r.ok)alert(r.data.error);site()};rd.readAsDataURL(f)}
+async function restaurar(v){await api("POST",`/api/businesses/${cur}/site/restore`,{version:v});site()}
+async function cancelar(id){if(confirm("¿Cancelar esta reserva y liberar el hueco?")){await api("POST",`/api/businesses/${cur}/bookings/${id}/cancel`);site()}}
+
+/* ----- Agenda (simulada / Google) ----- */
+async function agenda(){const a=(await api("GET",`/api/businesses/${cur}/agenda`)).data,g=a.google;$("#agenda").innerHTML=`<p>Agenda en uso: <span class="chip ${a.modo==="google"?"hecha":"info"}">${a.modo==="google"?"Google Calendar (calendario privado de este negocio)":"SIMULADA (citas de prueba)"}</span></p>
+${g.conectado?(a.modo==="google"?`<button class="s" onclick="agAccion('probar')">Probar conexión</button> <button class="s" onclick="agAccion('simulada')">Volver a la agenda simulada</button>`:`<button onclick="agAccion('crear')">Crear calendario privado de pruebas en Google y usarlo</button>`):`<div class="warn">Google Calendar no está conectado (Conexiones → Google Calendar). Mientras tanto se usa la agenda simulada.</div>`}`}
+async function agAccion(accion){const r=await api("POST",`/api/businesses/${cur}/agenda`,{accion});if(!r.ok)alert(r.data.error);else if(r.data.mensaje)alert(r.data.mensaje);agenda()}
+
+/* ----- Asistente ----- */
+const AS={conv:null};
+async function asis(){const d=(await api("GET",`/api/businesses/${cur}/asistente`)).data,c=d.config;AS.cfg=c;
+$("#asis").innerHTML=`<p>Estado: <span class="chip ${c.activo?"hecha":"info"}">${c.activo?"ACTIVO en "+esc(c.canal):"parado"}</span> ${c.activo?'<button class="d" onclick="asAccion(\'detener\')">DETENER</button>':""}</p>
+<div class="row"><label>Canal<br><select id="a_canal"><option value="simulador" ${c.canal==="simulador"?"selected":""}>Simulador (solo pruebas)</option><option value="whatsapp" ${c.canal==="whatsapp"?"selected":""}>WhatsApp</option></select></label>
+<label><input type="checkbox" id="a_ia" ${c.usar_ia?"checked":""}> Usar IA para preguntas libres (solo con los datos del negocio)</label></div>
+<label>Saludo<br><textarea id="a_saludo" rows="2">${esc(c.saludo)}</textarea></label>
+<b>Preguntas frecuentes</b> <small>(rellena las que tengan [corchetes]; Calidad exige 3 completas)</small><div id="a_faqs">${c.faqs.map((f,i)=>`<div class="row"><label>Pregunta<br><input class="fq" value="${esc(f.q)}" size="34"></label><label>Respuesta<br><input class="fa" value="${esc(f.a)}" size="44"></label><button class="s" onclick="this.parentNode.remove()">Quitar</button></div>`).join("")}</div>
+<button class="s" onclick="asFaq()">Añadir pregunta</button>
+<div class="row"><label>Teléfono para derivar<br><input id="a_tel" value="${esc(c.derivar.telefono)}"></label><label>Palabras que derivan a una persona (separadas por comas)<br><input id="a_pal" size="36" value="${esc(c.derivar.palabras.join(", "))}"></label></div>
+<label>Mensaje al derivar<br><input id="a_msg" size="70" value="${esc(c.derivar.mensaje)}"></label>
+<p><button onclick="asGuardar()">Guardar configuración</button> <button class="s" onclick="asCalidad()">Comprobar con Calidad</button> ${c.canal==="whatsapp"&&!c.activo?'<button onclick="asAccion(\'activar\')">Activar en WhatsApp</button>':""}</p>
+${c.canal==="whatsapp"?`<div class="row"><label>ID del número de WhatsApp de este negocio<br><input id="a_wa" value="${esc(d.wa_vinculado||"")}"></label><button class="s" onclick="asWa()">Vincular</button><small>${d.wa_listo?"WhatsApp configurado.":"Falta configurar WhatsApp en Conexiones."}</small></div>`:""}
+<h4>Simulador (no envía nada a nadie)</h4><div class="chat" id="chat"></div><div class="row"><input id="a_txt" size="50" placeholder="Escribe como si fueras el cliente…" onkeydown="if(event.key==='Enter')asEnviar()"><button onclick="asEnviar()">Enviar</button><button class="s" onclick="asReiniciar()">Reiniciar</button></div>
+<h4>Conversaciones reales</h4>${d.conversaciones.length?d.conversaciones.map(x=>`<div>• ${esc(x.channel)} · ${esc(x.contact)} · <span class="chip ${x.status==="derivada"?"fallida":"info"}">${esc(x.status)}</span> <small>${esc((x.ultimo||"").slice(0,60))}</small> <a href="#" onclick="asVer(${x.id});return false">ver</a> ${x.status!=="cerrada"?`<a href="#" onclick="asCerrar(${x.id});return false">cerrar</a>`:""}</div>`).join(""):"<small>Ninguna.</small>"}
+<p><small>Las conversaciones guardan datos personales de clientes del negocio: bórralas cuando ya no hagan falta.</small> <button class="s" onclick="asBorrar()">Borrar todas</button></p>`}
+function asFaq(){$("#a_faqs").insertAdjacentHTML("beforeend",`<div class="row"><label>Pregunta<br><input class="fq" size="34"></label><label>Respuesta<br><input class="fa" size="44"></label><button class="s" onclick="this.parentNode.remove()">Quitar</button></div>`)}
+async function asGuardar(){const q=[...document.querySelectorAll(".fq")],a=[...document.querySelectorAll(".fa")];
+const r=await api("PUT",`/api/businesses/${cur}/asistente`,{canal:$("#a_canal").value,usar_ia:$("#a_ia").checked,saludo:$("#a_saludo").value,faqs:q.map((x,i)=>({q:x.value,a:a[i].value})),derivar:{telefono:$("#a_tel").value,palabras:$("#a_pal").value.split(",").map(x=>x.trim()).filter(Boolean),mensaje:$("#a_msg").value}});alert(r.ok?"Guardado":r.data.error);asis()}
+async function asCalidad(){const r=(await api("POST",`/api/businesses/${cur}/asistente/calidad`)).data;mostrar("Calidad del asistente",`<p><b>${r.ok?"Aprobado":"No aprobado"}</b></p>`+r.checks.map(c=>`<div>${c.ok?"✔":"✘"} ${esc(c.name)} <small>${esc(c.detail||"")}</small></div>`).join("")+`<p><small>La prueba hace una reserva de prueba en la agenda y la cancela.</small></p>`)}
+async function asAccion(a){if(a==="detener"||confirm("Se comprobará con Calidad y, si pasa, el asistente empezará a responder SOLO en WhatsApp a quien escriba. Meta puede cobrar por los mensajes (hay un cupo gratuito mensual). ¿Activar?")){const r=await api("POST",`/api/businesses/${cur}/asistente/${a}`);if(!r.ok)alert(r.data.error);asis()}}
+async function asWa(){const r=await api("POST",`/api/businesses/${cur}/whatsapp`,{phone_id:$("#a_wa").value});alert(r.ok?"Vinculado":r.data.error);asis()}
+function pintar(rs,q){const c=$("#chat");c.insertAdjacentHTML("beforeend",(q?`<div class="b1">${esc(q)}</div>`:"")+rs.map(t=>`<div class="b2">${esc(t)}</div>`).join(""));c.scrollTop=c.scrollHeight}
+async function asEnviar(){const t=$("#a_txt").value.trim();if(!t)return;$("#a_txt").value="";const r=(await api("POST",`/api/businesses/${cur}/asistente/mensaje`,{texto:t,conv:AS.conv})).data;AS.conv=r.conv;pintar(r.respuestas.length?r.respuestas:["(sin respuesta: "+(r.motivo||"conversación derivada a una persona")+")"],t)}
+async function asReiniciar(){await api("POST",`/api/businesses/${cur}/asistente/reiniciar`);AS.conv=null;$("#chat").innerHTML=""}
+async function asVer(id){const m=(await api("GET",`/api/businesses/${cur}/asistente/conversaciones/${id}`)).data;mostrar("Conversación",m.map(x=>`<div><b>${esc(x.role)}</b>: ${esc(x.text)}</div>`).join(""))}
+async function asCerrar(id){await api("POST",`/api/businesses/${cur}/asistente/conversaciones/${id}/cerrar`);asis()}
+async function asBorrar(){if(confirm("¿Borrar todas las conversaciones de este negocio?")){await api("DELETE",`/api/businesses/${cur}/asistente/conversaciones?confirm=1`);asis()}}
+
+/* ----- Contrato ----- */
+async function contrato(){const l=(await api("GET",`/api/businesses/${cur}/contratos`)).data;$("#contrato").innerHTML=`<div class="warn">Borrador orientativo: no sustituye a un abogado. Los campos pendientes salen en amarillo. Tus datos como proveedor se rellenan en Conexiones.</div>
+<div class="row">${[["precio","Precio del desarrollo (€, sin IVA)"],["mantenimiento","Mantenimiento mensual (€, sin IVA)"],["plazo_dias","Plazo de entrega (días)"],["duracion_meses","Duración del mantenimiento (meses)"]].map(([k,t])=>`<label>${t}<br><input id="c_${k}" size="14"></label>`).join("")}<button onclick="genContrato()">Generar borrador (.docx)</button></div>
+${l.map(n=>`<div>• <a href="/api/businesses/${cur}/contrato/${esc(n)}">${esc(n)}</a></div>`).join("")}`}
+async function genContrato(){const b={};["precio","mantenimiento","plazo_dias","duracion_meses"].forEach(k=>b[k]=$("#c_"+k).value);const r=await api("POST",`/api/businesses/${cur}/contrato`,b);if(!r.ok)alert(r.data.error);else window.location="/api/businesses/"+cur+"/contrato/"+r.data.nombre;contrato()}
+
+/* ---------- Aprendizajes ---------- */
+const PROM=/^(services\.\d+\.(name|price|minutes)|contact\.hours\.(open|close)|booking\.button|brand\.primary)$/;
+async function aprendizajes(){const l=(await api("GET","/api/learnings")).data;const sec=(t,st)=>{const x=l.filter(i=>i.status===st);return`<h3>${t} (${x.length})</h3>`+(x.length?x.map(i=>`<div class="card"><b>${esc(i.path)}</b> = ${esc(JSON.parse(i.value))}<br><small>${esc(i.agent)} · ${i.scope==="sector"?"todo el sector «"+esc(i.sector)+"»":"solo "+esc(i.business)} · ${esc(i.why)}</small><br>
+${st==="propuesta"?`<button onclick="decidir(${i.id},'aprobada')">Aprobar para este negocio</button> ${PROM.test(i.path)?`<button class="s" onclick="decidir(${i.id},'aprobada',true)">Aprobar y usar en todo el sector</button> `:""}<button class="s" onclick="decidir(${i.id},'rechazada')">Rechazar</button>`:(i.scope==="negocio"?`<button class="s" onclick="decidir(${i.id},'${st==="aprobada"?"rechazada":"aprobada"}')">${st==="aprobada"?"Retirar":"Aprobar"}</button>`:"")}</div>`).join(""):"<small>Ninguno.</small>")};
+$("#main").innerHTML=`<p>Los agentes <b>proponen</b>; solo se usa lo que apruebas. Un aprendizaje de un negocio nunca se aplica a otro, salvo que lo compartas con todo el sector (solo ajustes sin datos del cliente).</p>`+sec("Por revisar","propuesta")+sec("Aprobados","aprobada")+sec("Rechazados","rechazada")}
+async function decidir(id,decision,promote){const r=await api("POST","/api/learnings/"+id,{decision,promote});if(!r.ok)alert(r.data.error);aprendizajes()}
+
+const MANUAL_URL="/api/privado/modelo-manual";
+async function panelManual(mensaje=""){
+ const e=$("#panel_manual");if(!e)return;let r;
+ try{r=await api("GET",MANUAL_URL)}catch{toolMessage(e,"No se pudo abrir la consola manual.");return}
+ if(!e.isConnected)return;
+ if(!r.ok){toolMessage(e,r.data.error||"No se pudo abrir la consola manual.");return}
+ const d=r.data;
+ e.innerHTML=`<p>Esta consola no está en la Oficina, no se puede asignar a agentes y no usa datos del CRM. Solo se envía el texto que tú pegues y confirmes. El proveedor puede consumir saldo o cobrar según tu cuenta. Si solo quieres gastar saldo prepagado, comprueba allí que no haya recarga automática ni pospago. Esta app no compra ni recarga saldo.</p>
+ <div class="row"><label>Dirección compatible con OpenAI<br><input type="url" id="tk_url" size="37" value="${esc(d.base_url||"")}" placeholder="https://tu-proveedor.example/v1"></label>
+ <label>Modelo<br><input id="tk_model" maxlength="100" value="${esc(d.modelo||"")}"></label>
+ <label>Clave API (no la pegues en el chat)<br><input type="password" id="tk_key" autocomplete="off" placeholder="${d.clave?"Guardada · vacío para conservar":""}"></label>
+ <button id="tk_cfg">Guardar proveedor</button> ${d.configurada?'<button id="tk_del" class="s">Quitar proveedor</button>':""}</div>
+ <p><small>Guardar la conexión no consume saldo. No hay prueba de pago automática.</small></p>
+ <label>Texto a enviar (máx. ${d.max_caracteres} caracteres)<br><textarea id="tk_text" rows="5" cols="55" maxlength="${d.max_caracteres}"></textarea></label>
+ <p><button id="tk_prep" ${d.configurada?"":"disabled"}>Revisar antes de enviar</button></p>
+ <div id="tk_previa"></div><p id="tk_msg" role="status">${esc(mensaje)}</p><pre id="tk_resp" style="white-space:pre-wrap"></pre>`;
+ const cfg=async borrar=>{
+  const z=await api("PUT",MANUAL_URL,borrar?{borrar:true}:{base_url:$("#tk_url").value,modelo:$("#tk_model").value,api_key:$("#tk_key").value});
+  if(!e.isConnected)return;if(z.ok)panelManual(borrar?"Proveedor quitado.":"Proveedor guardado. No se ha hecho ninguna llamada.");else toolMessage($("#tk_msg"),z.data.error)
+ };
+ $("#tk_cfg").onclick=()=>cfg(false);if(e.querySelector("#tk_del"))$("#tk_del").onclick=()=>{if(confirm("¿Quitar este proveedor del panel manual?"))cfg(true)};
+ $("#tk_prep").onclick=async()=>{
+  const cont=$("#tk_previa"),status=$("#tk_msg"),bot=$("#tk_prep");
+  cont.innerHTML="";$("#tk_resp").textContent="";bot.disabled=true;
+  try{
+   const z=await api("POST",MANUAL_URL+"/preparar",{texto:$("#tk_text").value});if(!e.isConnected)return;
+   if(!z.ok){toolMessage(status,z.data.error||"No se pudo preparar.");return}
+   const v=z.data;toolMessage(status,"La consulta aún no se ha enviado.");
+   cont.innerHTML=`<div class="warn"><b>Se enviará a ${esc(v.base_url)} · ${esc(v.modelo)}</b><p>Una sola llamada. Tope solicitado de salida: ${v.max_tokens} tokens. La entrada y la facturación dependen del proveedor.</p><pre style="white-space:pre-wrap">${esc(v.texto)}</pre>
+   <label><input type="checkbox" id="tk_ok"> Autorizo enviar exactamente este texto y usar mi saldo para esta consulta.</label>
+   <p><button id="tk_send" disabled>Confirmar y usar tokens una vez</button> <button class="s" id="tk_cancel">Cancelar</button></p></div>`;
+   const enviar=$("#tk_send"),check=$("#tk_ok");
+   check.onchange=()=>{enviar.disabled=!check.checked};
+   $("#tk_cancel").onclick=()=>{cont.innerHTML="";toolMessage(status,"Cancelado; no se envió nada.")};
+   enviar.onclick=async()=>{
+    if(!check.checked)return;
+    cont.innerHTML="";toolMessage(status,"Enviando la consulta autorizada…");
+    try{const q=await api("POST",MANUAL_URL+"/ejecutar",{id:v.id,confirmar:true});if(!e.isConnected)return;
+     if(!q.ok){toolMessage(status,q.data.error||"No se completó la consulta. No se reintentó.");return}
+     $("#tk_resp").textContent=q.data.texto||"";
+     toolMessage(status,"Respuesta recibida. No se ha enviado a ningún agente ni guardado en el CRM.");}
+    catch{toolMessage(status,"No llegó la respuesta. Revisa el proveedor antes de volver a enviar; no se reintentó.")}
+   };
+  }catch{toolMessage($("#tk_msg"),"No se pudo preparar la consulta.")}
+  finally{bot.disabled=false}
+ };
+}
+
+/* ---------- Conexiones ---------- */
+async function conexiones(){const [m,ia,g,wa,pv]=await Promise.all(["/api/connections","/api/ia","/api/google","/api/whatsapp","/api/proveedor"].map(u=>api("GET",u).then(r=>r.data)));
+$("#main").innerHTML=`<h3>Estado</h3>`+m.map(e=>`<div class="card"><b>${esc(e.name)}</b> (${esc(e.uso)}) <span class="chip ${e.ok?"hecha":"fallida"}">${e.ok?"OK":"No disponible"}</span>${e.opcional?" <small>opcional</small>":""}<p>${esc(e.detail)}</p><small>Coste: ${esc(e.coste)}</small></div>`).join("")+
+`<h3>IAs (opcional)</h3><div class="card"><p>Sin IA todo funciona con reglas y plantillas. Añade aquí IAs locales y asígnalas a cada agente desde su pantalla (Oficina → pulsa un agente). Lo que genere una IA siempre se valida: si inventa cifras, precios u ofertas, se usa la plantilla.</p>
+${ia.conexiones.length?ia.conexiones.map(c=>`<div>• <b>${esc(c.nombre)}</b> · ${esc(c.tipo)} · ${c.local?"local":"nube"} · ${esc(c.modelo)} <a href="#" onclick="iaDel('${esc(c.id)}','_');return false">quitar</a></div>`).join(""):"<small>Todavía no has añadido ninguna.</small>"}
+<details><summary>Añadir una IA</summary>${iaForm("_")}</details><p><small>Asignadas: ${Object.entries(ia.asignadas).filter(([a,c])=>c).map(([a,c])=>esc(a)+" → "+esc(c)).join(" · ")||"ninguna"}</small></p>
+<p><button class="s" onclick="iaModelos()">Ver modelos instalados en Ollama</button></p><small>Las conexiones en la nube antiguas se conservan como referencia, pero los agentes ya no las ejecutan.</small></div>
+<details class="card"><summary>IA con tokens · solo uso manual</summary><div id="panel_manual"></div></details>
+<h3>Google Calendar</h3><div class="card"><p>Estado: <span class="chip ${g.conectado?"hecha":"info"}">${g.conectado?"Conectado ("+esc(g.obtenido)+")":"Sin conectar"}</span> · Permiso pedido: solo calendarios creados por esta app (<code>calendar.app.created</code>). Claves ${g.protegido?"protegidas con Windows (DPAPI)":"guardadas sin cifrado fuerte (solo Windows las cifra)"}.</p>
+<ol><li>En <a target="_blank" rel="noopener" href="https://console.cloud.google.com/">Google Cloud Console</a>: crea un proyecto y activa «Google Calendar API».</li><li>Pantalla de consentimiento: tipo «Externo» y añade tu email como usuario de prueba.</li><li>Credenciales → «ID de cliente de OAuth» → tipo «Aplicación de escritorio» → descarga el JSON.</li><li>Súbelo aquí y pulsa Conectar.</li></ol>
+<div class="warn">Si el proyecto está en modo «Pruebas», Google caduca la conexión cada 7 días (tendrás que reconectar). Para uso propio puedes pasarlo a «En producción»: saldrá un aviso de app no verificada y hay un tope de 100 usuarios.</div>
+<label>Archivo de credenciales ${g.cliente?"(ya subido)":""}<br><input type="file" accept=".json" onchange="gCliente(this)"></label>
+<button onclick="gConectar()" ${g.cliente?"":"disabled"}>Conectar con Google</button> ${g.conectado?'<button class="d" onclick="gDesconectar()">Desconectar</button>':""} <button class="s" onclick="conexiones()">Volver a comprobar</button></div>
+<h3>WhatsApp (API oficial de Meta)</h3><div class="card"><p>Estado: token ${wa.token?"✔":"✘"} · app secret ${wa.app_secret?"✔":"✘"}. Cada negocio necesita su propio número de WhatsApp Business.</p>
+<div class="warn">Necesita una URL pública https hacia tu PC (p. ej. un túnel gratuito de Cloudflare apuntando a http://127.0.0.1:8765). Solo se expone <code>/api/whatsapp/webhook</code>, protegido con la firma de Meta. En Meta configura esa URL y este token de verificación: <b>${esc(wa.verify_token||"(se genera al guardar)")}</b>. Coste: Meta cobra por mensaje de servicio tras un cupo gratuito mensual por número (desde el 1-oct-2026 según varias fuentes); consulta su tabla de precios.</div>
+<div class="row"><label>Token de acceso<br><input type="password" id="w_t" placeholder="${wa.token?"•••• (guardado)":""}"></label><label>App secret<br><input type="password" id="w_s" placeholder="${wa.app_secret?"•••• (guardado)":""}"></label><label>Versión de la API<br><input id="w_v" size="7" value="${esc(wa.version)}"></label><button onclick="waGuardar()">Guardar</button></div>
+<small>Instagram y el asistente telefónico siguen pendientes (necesitan revisión de app de Meta y un servicio de telefonía de pago).</small></div>
+<h3>Mis datos como proveedor (para los contratos)</h3><div class="card"><div class="row">${[["nombre","Nombre o razón social"],["nif","NIF"],["domicilio","Domicilio"],["email","Email"]].map(([k,t])=>`<label>${t}<br><input id="p_${k}" value="${esc(pv[k]||"")}"></label>`).join("")}<button onclick="pvGuardar()">Guardar</button></div></div>
+<div class="card"><b>Copia de seguridad</b><p>Zip con la base de datos y las fotos. Contiene datos de clientes: guárdala en un sitio seguro.</p><a class="btn" href="/api/backup">Descargar copia</a></div>`;panelManual()}
+async function iaProbar(a){const r=await api("POST","/api/llm-probar/"+a);alert(r.ok?"La IA responde: "+r.data.respuesta:r.data.error)}
+async function iaModelos(){const r=await api("GET","/api/llm-modelos");alert(r.ok?"Modelos instalados:\n"+(r.data.modelos.join("\n")||"(ninguno)"):r.data.error)}
+async function gCliente(i){const t=await fileText(i);if(!t)return;const r=await api("POST","/api/google/cliente",{json:t});alert(r.ok?"Credenciales guardadas":r.data.error);conexiones()}
+async function gConectar(){const r=await api("POST","/api/google/conectar");if(r.ok)window.open(r.data.url,"_blank");else alert(r.data.error)}
+async function gDesconectar(){if(confirm("¿Desconectar Google Calendar? Los negocios volverán a la agenda simulada al reservar.")){await api("POST","/api/google/desconectar");conexiones()}}
+async function waGuardar(){const r=await api("POST","/api/whatsapp",{token:$("#w_t").value,app_secret:$("#w_s").value,version:$("#w_v").value});alert(r.ok?"Guardado":r.data.error);conexiones()}
+async function pvGuardar(){const b={};["nombre","nif","domicilio","email"].forEach(k=>b[k]=$("#p_"+k).value);await api("POST","/api/proveedor",b);alert("Guardado")}
+
+async function pruebas(){const s=(await api("GET","/api/settings")).data;$("#main").innerHTML=`<div class="card"><h3>Provocar fallos para probar la recuperación</h3>
+<label><input type="checkbox" id="pc" ${s.sim_cal_fail==="1"?"checked":""} onchange="api('POST','/api/settings',{sim_cal_fail:this.checked?'1':''})"> La agenda simulada no responde (la reserva no debe confirmarse)</label>
+<label>El motor se corta una vez en el agente:<br><select id="pt" onchange="api('POST','/api/settings',{sim_task_fail:this.value})">${["","imagenes","webs","interfaz","legal","calidad"].map(a=>`<option ${s.sim_task_fail===a?"selected":""} value="${a}">${a||"ninguno"}</option>`).join("")}</select></label>
+<p><small>Tras pedir una web con el fallo activado verás la entrega fallida y el botón «Reanudar». Los agentes independientes (p. ej. Interfaz y Legal) siguen trabajando. El fallo se desactiva solo tras dispararse.</small></p></div>`}
+go("oficina");
+</script></body></html>
